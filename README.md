@@ -45,17 +45,32 @@ Los nombres de producto están en portugués — buscar "azeite", no "aceite".
 
 ## Dashboard
 
-Siempre activo en **http://localhost:8501** (launchd `com.david.loja-dashboard`,
-KeepAlive). Páginas:
+FastAPI (API JSON) + React/TypeScript SPA (Vite + Tailwind v4). Siempre activo en
+**http://localhost:8501** (launchd `com.david.loja-dashboard`, KeepAlive). Páginas:
 
-- **Procesos**: scrape en vivo (auto-refresh 3s), lanzar/parar por tienda, log.
+- **Procesos**: scrape en vivo vía SSE, lanzar/parar por tienda, log en tiempo real.
 - **Catálogo**: búsqueda FTS con filtros por tienda y promos.
-- **Comparador**: un producto, 3 tiendas lado a lado + mejor €/kg-€/L.
-- **Histórico**: gráficas de evolución de precios por producto.
+- **Comparador**: un producto, 3 tiendas lado a lado + mejor €/kg-€/L (la *etiqueta*).
+- **Histórico**: gráficas de evolución de precios por producto (Recharts).
 - **Ajustes**: categorías on/off por tienda (`data/config.json`), horario del
   scrape diario (reescribe el plist), mantenimiento de DB, export CSV.
 
-Manual: `uv run streamlit run dashboard.py`.
+Backend en `src/loja_scrapper/web/` (routers, reusa `db.py`/`config.py`); frontend
+en `frontend/`. El proceso de producción sirve la API **y** el bundle estático.
+
+```bash
+# build del frontend -> src/loja_scrapper/web/static/ (necesario antes de servir)
+cd frontend && npm install && npm run build && cd ..
+
+# producción: un solo proceso, API + SPA en :8501 (lo que corre el daemon)
+uv run python -m loja_scrapper.web
+
+# desarrollo: dos procesos con hot-reload
+uv run uvicorn loja_scrapper.web.app:app --reload --port 8000   # API
+cd frontend && npm run dev                                      # Vite :5173 (proxy /api -> :8000)
+```
+
+El dashboard Streamlit original quedó retirado en [`legacy/`](legacy/).
 
 ## Scraping diario (launchd)
 
