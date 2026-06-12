@@ -84,7 +84,11 @@ def now_iso() -> str:
 
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    # check_same_thread=False: FastAPI dispatches sync dependencies and endpoints
+    # across threadpool threads, so one request's connection may be created and
+    # used on different threads. Safe here — a connection is never shared between
+    # concurrent requests (each gets its own via get_db / per-call connect).
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")

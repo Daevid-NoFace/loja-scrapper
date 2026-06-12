@@ -109,7 +109,7 @@ def purge_inactive(body: PurgeRequest, conn: sqlite3.Connection = Depends(get_db
 def vacuum() -> dict:
     if scrape_pid() is not None:
         raise HTTPException(409, "Não é possível compactar durante uma colheita")
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     try:
         conn.execute("VACUUM")
     finally:
@@ -123,7 +123,7 @@ def vacuum() -> dict:
 @router.get("/export/products.csv")
 def export_csv() -> StreamingResponse:
     def stream() -> Iterator[str]:
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(DB_PATH, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         buf = io.StringIO()
         writer = csv.writer(buf)
