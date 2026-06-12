@@ -3,3 +3,7 @@ data/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Frontend
+node_modules/
+src/loja_scrapper/web/static/
