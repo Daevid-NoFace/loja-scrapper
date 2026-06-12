@@ -1,0 +1,82 @@
+export interface ProductRow {
+  id: number;
+  store: string;
+  name: string;
+  brand: string | null;
+  price: number | null;
+  promo_price: number | null;
+  list_price: number | null;
+  unit_price: number | null;
+  unit: string | null;
+  quantity: string | null;
+  category: string | null;
+  url: string | null;
+}
+
+export interface ScrapeRun {
+  store: string;
+  started_at: string;
+  finished_at: string | null;
+  status: string;
+  products_seen: number;
+  detail: string | null;
+}
+
+export interface ScrapeStatus {
+  running: boolean;
+  pid: number | null;
+}
+
+export interface Tick {
+  status: ScrapeStatus;
+  runs: ScrapeRun[];
+  log: string;
+}
+
+export interface StoreStat {
+  store: string;
+  produtos: number;
+  em_promo: number;
+  atualizado: string | null;
+}
+
+export interface StatsResponse {
+  perStore: StoreStat[];
+  dbPath: string;
+  dbSizeMB: number;
+}
+
+export interface CatalogoResponse {
+  count: number;
+  items: ProductRow[];
+}
+
+export interface ComparadorResponse {
+  query_used: string;
+  columns: { store: string; items: ProductRow[] }[];
+  best: ProductRow | null;
+}
+
+export interface HistHit {
+  id: number;
+  store: string;
+  name: string;
+  label: string;
+}
+
+export interface Series {
+  id: number;
+  label: string;
+  points: { t: string; price: number }[];
+}
+
+export interface StoreCategories {
+  available: string[];
+  disabled: string[];
+}
+
+export interface ConfigResponse {
+  stores: string[];
+  categories: Record<string, StoreCategories>;
+  schedule: { hour: number; minute: number };
+}

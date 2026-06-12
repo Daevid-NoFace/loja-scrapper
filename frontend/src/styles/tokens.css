@@ -1,0 +1,104 @@
+/* Fonts — a neo-grotesque with character (not default-Inter) + tabular mono for prices.
+   Loaded from Google Fonts; degrades gracefully to system fonts offline.
+   MUST precede all other rules (including the Tailwind import). */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens — the loja-scrapper world: a Portuguese supermarket shelf.
+   Warm receipt-paper canvas, ink the colour of a printed price, store accents
+   pulled from the real chains, a price-tag yellow for promotions.
+   These ARE the Tailwind theme (utilities: bg-paper, text-ink-2, border-line…).
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Surfaces — warm neutrals, lightness-only steps (whisper-quiet elevation) */
+  --color-paper: #f6f1e7; /* canvas: unbleached receipt paper            */
+  --color-panel: #fbf8f1; /* card sat on the canvas (+ a few % lightness) */
+  --color-panel-2: #fffdf8; /* dropdown / popover, one level higher        */
+  --color-inset: #efe9dc; /* inputs — slightly darker, "type here"        */
+
+  /* Ink — four-level text hierarchy, warm near-black not pure grey */
+  --color-ink: #211c14; /* primary    */
+  --color-ink-2: #5b5346; /* secondary  */
+  --color-ink-3: #8a8071; /* tertiary   */
+  --color-ink-4: #b6ab98; /* muted / placeholder */
+
+  /* Borders — low-opacity warm ink, a progression not a single hard line */
+  --color-line: rgba(33, 28, 20, 0.1);
+  --color-line-2: rgba(33, 28, 20, 0.16);
+  --color-line-3: rgba(33, 28, 20, 0.28);
+
+  /* Store accents — the real chains, three distinct hues for the colour spine */
+  --color-continente: #d81e05; /* red    */
+  --color-auchan: #ea5b0c; /* red-orange */
+  --color-pingo: #0a7d3e; /* green  */
+
+  /* Semantic */
+  --color-promo: #f4b500; /* price-tag yellow — promotions          */
+  --color-promo-ink: #6b4e00; /* legible text on promo yellow           */
+  --color-down: #0a7d3e; /* price dropped — good for the shopper   */
+  --color-up: #b4471f; /* price rose                             */
+  --color-brand: #0a7d3e; /* app accent = produce green             */
+
+  /* Type */
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Radius — gently rounded, friendly-but-precise */
+  --radius-tag: 0.5rem;
+  --radius-card: 0.875rem;
+}
+
+/* Base canvas */
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every price/€-per-unit aligns: tabular figures everywhere mono is used */
+.font-mono,
+[class*="font-mono"] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Signature components — shapes Tailwind can't express, kept small & scoped.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* The etiqueta: a physical shelf price tag. Notched top-left = the punch
+     hole where it hangs; thin perforation line under the heading. */
+  .etiqueta {
+    position: relative;
+    background: var(--color-promo);
+    color: var(--color-promo-ink);
+    border-radius: var(--radius-tag);
+    padding: 0.75rem 1rem 0.85rem 1.4rem;
+    box-shadow: 0 1px 0 rgba(33, 28, 20, 0.12);
+  }
+  .etiqueta::before {
+    content: "";
+    position: absolute;
+    top: 0.65rem;
+    left: 0.55rem;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 9999px;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1px rgba(33, 28, 20, 0.25);
+  }
+
+  /* Store colour spine: a left rail tinted by source, set via --spine. */
+  .store-spine {
+    border-left: 3px solid var(--spine, var(--color-line-3));
+  }
+}
