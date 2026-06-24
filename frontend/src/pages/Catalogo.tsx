@@ -19,7 +19,7 @@ export default function Catalogo() {
     <div>
       <PageHeader
         title="Catálogo de Produtos"
-        hint="Pesquise em português — a busca compreende acentos e variações."
+        hint="Pesquise em português. A busca compreende acentos e variações."
       />
 
       <Panel className="mb-5 px-5 py-4">

@@ -14,7 +14,7 @@ export default function Comparador() {
     <div>
       <PageHeader
         title="Comparador entre Lojas"
-        hint="Compare preços — a melhor opção por €/kg ou €/L aparece em destaque."
+        hint="Compare preços. A melhor opção por €/kg ou €/L aparece em destaque."
       />
 
       <Panel className="mb-5 px-5 py-4">
