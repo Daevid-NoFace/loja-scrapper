@@ -94,6 +94,7 @@ class PingoDoceScraper(SFCCScraper):
                     "unit": unit,
                     "quantity": quantity,
                     "url": url,
+                    "image_url": self.tile_image(tile),
                     "ean": None,
                 }
             )

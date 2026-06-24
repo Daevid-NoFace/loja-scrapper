@@ -14,7 +14,7 @@ from loja_scrapper.db import fts_query
 # Columns returned for every product row across catalogo / comparador / historico.
 _COLS = (
     "p.id, p.store, p.name, p.brand, p.price, p.promo_price, p.list_price, "
-    "p.unit_price, p.unit, p.quantity, p.category, p.url"
+    "p.unit_price, p.unit, p.quantity, p.category, p.url, p.image_url"
 )
 _COLS_PLAIN = _COLS.replace("p.", "")
 

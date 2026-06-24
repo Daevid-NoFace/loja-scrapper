@@ -167,6 +167,23 @@ class SFCCScraper(ABC):
     def soup(html: str) -> BeautifulSoup:
         return BeautifulSoup(html, "lxml")
 
+    def tile_image(self, tile) -> str | None:
+        """First real product image in a tile (skips SVG labels/wishlist icons).
+
+        SFCC tiles lazy-load the photo into ``data-src`` and leave ``src`` as a
+        blank/placeholder, so prefer ``data-src``. Relative URLs are absolutised.
+        """
+        for im in tile.select("img"):
+            src = (im.get("data-src") or im.get("src") or "").strip()
+            if not src or ".svg" in src.lower():
+                continue
+            if src.startswith("//"):
+                return "https:" + src
+            if src.startswith("/"):
+                return self.base_url + src
+            return src
+        return None
+
     @staticmethod
     def parse_price_text(text: str | None) -> float | None:
         """'0,90€' / '€1.05' / '1 234,56 €' -> float."""

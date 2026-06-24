@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useComparador } from "../api/hooks";
 import { Etiqueta } from "../components/Etiqueta";
-import { Input, PageHeader, Panel } from "../components/ui";
+import { Input, PageHeader, Panel, Thumb } from "../components/ui";
 import { eur, perUnit } from "../lib/format";
 import { storeColor, storeLabel } from "../lib/stores";
 
@@ -68,21 +68,24 @@ export default function Comparador() {
                   return (
                     <li
                       key={p.id}
-                      className={`border-b border-line px-4 py-3 last:border-0 ${isBest ? "bg-promo/10" : ""}`}
+                      className={`flex gap-3 border-b border-line px-4 py-3 last:border-0 ${isBest ? "bg-promo/10" : ""}`}
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-title font-600 text-ink">
-                          {eur(p.promo_price ?? p.price)}
-                        </span>
-                        {p.promo_price != null && (
-                          <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
-                            promo
+                      <Thumb src={p.image_url} alt={p.name} className="h-12 w-12" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-mono text-title font-600 text-ink">
+                            {eur(p.promo_price ?? p.price)}
                           </span>
-                        )}
-                      </div>
-                      <div className="mt-0.5 truncate text-body text-ink-2">{p.name}</div>
-                      <div className="font-mono text-meta text-ink-3">
-                        {perUnit(p.unit_price, p.unit) || "—"}
+                          {p.promo_price != null && (
+                            <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
+                              promo
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 truncate text-body text-ink-2">{p.name}</div>
+                        <div className="font-mono text-meta text-ink-3">
+                          {perUnit(p.unit_price, p.unit) || "—"}
+                        </div>
                       </div>
                     </li>
                   );

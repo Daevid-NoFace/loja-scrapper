@@ -42,7 +42,7 @@ def _rows_to_dicts(rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
 PRODUCT_COLS = (
     "p.id, p.store, p.name, p.brand, p.category, p.price, p.list_price, "
     "p.promo_price, p.promo_text, p.unit_price, p.unit, p.quantity, p.url, "
-    "p.last_seen"
+    "p.image_url, p.last_seen"
 )
 
 

@@ -112,6 +112,32 @@ export function Chip({
   );
 }
 
+/** Product thumbnail, hotlinked from the store CDN. Size comes from className
+ *  (e.g. "h-10 w-10"). Falls back to a neutral tile when missing or broken. */
+export function Thumb({
+  src,
+  alt,
+  className = "",
+}: {
+  src: string | null;
+  alt: string;
+  className?: string;
+}) {
+  if (!src)
+    return <div className={`shrink-0 rounded-[var(--radius-tag)] bg-inset ${className}`} />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={(e) => {
+        e.currentTarget.style.visibility = "hidden";
+      }}
+      className={`shrink-0 rounded-[var(--radius-tag)] bg-inset object-contain ${className}`}
+    />
+  );
+}
+
 export function PageHeader({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-6">

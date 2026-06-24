@@ -11,6 +11,7 @@ export interface ProductRow {
   quantity: string | null;
   category: string | null;
   url: string | null;
+  image_url: string | null;
 }
 
 export interface ScrapeRun {

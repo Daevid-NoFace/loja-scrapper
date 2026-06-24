@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS products (
     unit TEXT,
     quantity TEXT,
     url TEXT,
+    image_url TEXT,
     ean TEXT,
     first_seen TEXT NOT NULL,
     last_seen TEXT NOT NULL,
@@ -93,7 +94,16 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after a DB was first created (CREATE IF NOT EXISTS
+    won't alter an existing table)."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(products)")}
+    if "image_url" not in cols:
+        conn.execute("ALTER TABLE products ADD COLUMN image_url TEXT")
 
 
 def start_run(conn: sqlite3.Connection, store: str) -> int:
@@ -132,15 +142,15 @@ def upsert_product(conn: sqlite3.Connection, store: str, p: dict) -> int:
         cur = conn.execute(
             """INSERT INTO products
                (store, store_product_id, name, brand, category, price, list_price,
-                promo_price, promo_text, unit_price, unit, quantity, url, ean,
-                first_seen, last_seen, active)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)""",
+                promo_price, promo_text, unit_price, unit, quantity, url, image_url,
+                ean, first_seen, last_seen, active)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)""",
             (
                 store, p["store_product_id"], p["name"], p.get("brand"),
                 p.get("category"), p.get("price"), p.get("list_price"),
                 p.get("promo_price"), p.get("promo_text"), p.get("unit_price"),
-                p.get("unit"), p.get("quantity"), p.get("url"), p.get("ean"),
-                ts, ts,
+                p.get("unit"), p.get("quantity"), p.get("url"), p.get("image_url"),
+                p.get("ean"), ts, ts,
             ),
         )
         pid = cur.lastrowid
@@ -155,12 +165,13 @@ def upsert_product(conn: sqlite3.Connection, store: str, p: dict) -> int:
     conn.execute(
         """UPDATE products SET name=?, brand=?, category=?, price=?, list_price=?,
            promo_price=?, promo_text=?, unit_price=?, unit=?, quantity=?, url=?,
-           ean=COALESCE(?, ean), last_seen=?, active=1 WHERE id=?""",
+           image_url=COALESCE(?, image_url), ean=COALESCE(?, ean),
+           last_seen=?, active=1 WHERE id=?""",
         (
             p["name"], p.get("brand"), p.get("category"), p.get("price"),
             p.get("list_price"), p.get("promo_price"), p.get("promo_text"),
             p.get("unit_price"), p.get("unit"), p.get("quantity"), p.get("url"),
-            p.get("ean"), ts, pid,
+            p.get("image_url"), p.get("ean"), ts, pid,
         ),
     )
     if changed:
