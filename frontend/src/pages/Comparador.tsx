@@ -32,14 +32,14 @@ export default function Comparador() {
           />
         </form>
         {data?.query_used && (
-          <p className="mt-2 text-[12px] text-ink-3">
+          <p className="mt-2 text-meta text-ink-3">
             a comparar por <span className="font-mono text-ink-2">{data.query_used}</span>
           </p>
         )}
       </Panel>
 
       {!q && (
-        <p className="rounded-[var(--radius-card)] border border-dashed border-line-2 px-5 py-10 text-center text-[14px] text-ink-3">
+        <p className="rounded-[var(--radius-card)] border border-dashed border-line-2 px-5 py-10 text-center text-field text-ink-3">
           Digite um produto para comparar entre as três lojas.
         </p>
       )}
@@ -58,7 +58,7 @@ export default function Comparador() {
                 className="store-spine flex items-center gap-2 border-b border-line px-4 py-3"
                 style={{ ["--spine" as string]: storeColor(col.store) }}
               >
-                <span className="font-display text-[15px] font-600 text-ink">
+                <span className="font-display text-title font-600 text-ink">
                   {storeLabel(col.store)}
                 </span>
               </header>
@@ -71,24 +71,24 @@ export default function Comparador() {
                       className={`border-b border-line px-4 py-3 last:border-0 ${isBest ? "bg-promo/10" : ""}`}
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-[15px] font-600 text-ink">
+                        <span className="font-mono text-title font-600 text-ink">
                           {eur(p.promo_price ?? p.price)}
                         </span>
                         {p.promo_price != null && (
-                          <span className="rounded bg-promo px-1.5 py-0.5 text-[11px] font-600 text-promo-ink">
+                          <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
                             promo
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 truncate text-[13px] text-ink-2">{p.name}</div>
-                      <div className="font-mono text-[12px] text-ink-3">
+                      <div className="mt-0.5 truncate text-body text-ink-2">{p.name}</div>
+                      <div className="font-mono text-meta text-ink-3">
                         {perUnit(p.unit_price, p.unit) || "—"}
                       </div>
                     </li>
                   );
                 })}
                 {col.items.length === 0 && (
-                  <li className="px-4 py-6 text-center text-[13px] text-ink-3">
+                  <li className="px-4 py-6 text-center text-body text-ink-3">
                     Sem resultados
                   </li>
                 )}
@@ -97,7 +97,7 @@ export default function Comparador() {
           ))}
         </div>
       )}
-      {isFetching && <p className="mt-4 text-center text-[13px] text-ink-4">a procurar…</p>}
+      {isFetching && <p className="mt-4 text-center text-body text-ink-4">a procurar…</p>}
     </div>
   );
 }

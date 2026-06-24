@@ -83,14 +83,14 @@ export default function Historico() {
           </div>
         )}
         {picks.length >= 5 && (
-          <p className="mt-2 text-[12px] text-ink-3">Máximo de 5 produtos.</p>
+          <p className="mt-2 text-meta text-ink-3">Máximo de 5 produtos.</p>
         )}
       </Panel>
 
       <Panel title="Gráfico" hint="€ ao longo do tempo (preço com promoção quando ativa).">
         <div className="px-3 py-4">
           {chart.length === 0 ? (
-            <p className="py-16 text-center text-[14px] text-ink-3">
+            <p className="py-16 text-center text-field text-ink-3">
               Selecione produtos para ver o histórico.
             </p>
           ) : (

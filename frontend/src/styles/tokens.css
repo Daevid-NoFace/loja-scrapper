@@ -45,6 +45,17 @@
   --font-display: "Space Grotesk", "Hanken Grotesk", ui-sans-serif, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", monospace;
 
+  /* Type scale — the only allowed font sizes (utilities: text-body, text-title…).
+     Dense dashboard: small, tight steps. No arbitrary text-[Npx] in components. */
+  --text-label: 0.6875rem; /* 11px — uppercase tracked metadata          */
+  --text-meta: 0.75rem; /* 12px — captions, secondary detail            */
+  --text-body: 0.8125rem; /* 13px — default UI text (most common)       */
+  --text-field: 0.875rem; /* 14px — inputs, body copy                   */
+  --text-title: 0.9375rem; /* 15px — panel / section titles             */
+  --text-brand: 1.0625rem; /* 17px — wordmark                           */
+  --text-h1: 1.5rem; /* 24px — page headings                            */
+  --text-metric: 1.625rem; /* 26px — hero metric numbers (MetricTag)    */
+
   /* Radius — gently rounded, friendly-but-precise */
   --radius-tag: 0.5rem;
   --radius-card: 0.875rem;

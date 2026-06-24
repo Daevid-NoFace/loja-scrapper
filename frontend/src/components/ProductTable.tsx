@@ -25,7 +25,7 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
   const head = (key: SortKey, label: string, right = false) => (
     <th
       onClick={() => (sort === key ? setAsc(!asc) : (setSort(key), setAsc(true)))}
-      className={`cursor-pointer select-none px-3 py-2.5 text-[12px] font-600 uppercase tracking-wider text-ink-3 hover:text-ink ${right ? "text-right" : "text-left"}`}
+      className={`cursor-pointer select-none px-3 py-2.5 text-meta font-600 uppercase tracking-wider text-ink-3 hover:text-ink ${right ? "text-right" : "text-left"}`}
     >
       {label}
       {sort === key && <span className="ml-1 text-ink-4">{asc ? "▲" : "▼"}</span>}
@@ -51,13 +51,13 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
               className="store-spine border-b border-line transition-colors hover:bg-inset/60"
               style={{ ["--spine" as string]: storeColor(p.store) }}
             >
-              <td className="whitespace-nowrap px-3 py-2.5 text-[13px] text-ink-2">
+              <td className="whitespace-nowrap px-3 py-2.5 text-body text-ink-2">
                 {storeLabel(p.store)}
               </td>
               <td className="px-3 py-2.5">
-                <div className="text-[14px] text-ink">{p.name}</div>
+                <div className="text-field text-ink">{p.name}</div>
                 {(p.brand || p.quantity) && (
-                  <div className="text-[12px] text-ink-3">
+                  <div className="text-meta text-ink-3">
                     {[p.brand, p.quantity].filter(Boolean).join(" · ")}
                   </div>
                 )}
@@ -65,18 +65,18 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
               <td className="whitespace-nowrap px-3 py-2.5 text-right">
                 {p.promo_price != null ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="rounded bg-promo px-1.5 py-0.5 font-mono text-[13px] font-600 text-promo-ink">
+                    <span className="rounded bg-promo px-1.5 py-0.5 font-mono text-body font-600 text-promo-ink">
                       {eur(p.promo_price)}
                     </span>
-                    <span className="font-mono text-[12px] text-ink-4 line-through">
+                    <span className="font-mono text-meta text-ink-4 line-through">
                       {eur(p.list_price ?? p.price)}
                     </span>
                   </span>
                 ) : (
-                  <span className="font-mono text-[14px] text-ink">{eur(p.price)}</span>
+                  <span className="font-mono text-field text-ink">{eur(p.price)}</span>
                 )}
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[13px] text-ink-2">
+              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-body text-ink-2">
                 {p.unit_price != null ? perUnit(p.unit_price, p.unit) : "—"}
               </td>
               <td className="px-3 py-2.5 text-right">
@@ -85,7 +85,7 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
                     href={p.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[13px] font-600 text-brand hover:underline"
+                    className="text-body font-600 text-brand hover:underline"
                   >
                     abrir ↗
                   </a>
@@ -96,7 +96,7 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
         </tbody>
       </table>
       {items.length === 0 && (
-        <p className="px-3 py-10 text-center text-[14px] text-ink-3">Sem resultados</p>
+        <p className="px-3 py-10 text-center text-field text-ink-3">Sem resultados</p>
       )}
     </div>
   );

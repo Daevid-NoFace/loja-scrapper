@@ -39,6 +39,23 @@ Base unit 4px (Tailwind default scale). Card padding `px-5 py-4`; section gaps
 - Body/labels: `font-sans` (Hanken Grotesk). Uppercase tracked labels for metadata.
 - **Every price / €-per-unit uses `font-mono` with tabular figures** so columns align.
 
+### Type scale (the only allowed sizes)
+
+Defined as `--text-*` tokens in `tokens.css` `@theme`; Tailwind emits a `text-*`
+utility for each. **Never write `text-[Npx]`** — use a step. Dense dashboard, so
+the steps are small and tight.
+
+| Utility | Size | Use |
+|---|---|---|
+| `text-label` | 11px | uppercase tracked metadata |
+| `text-meta` | 12px | captions, secondary detail |
+| `text-body` | 13px | default UI text (most common) |
+| `text-field` | 14px | inputs, body copy |
+| `text-title` | 15px | panel / section titles |
+| `text-brand` | 17px | wordmark |
+| `text-h1` | 24px | page headings |
+| `text-metric` | 26px | hero metric numbers (`MetricTag`) |
+
 ## Signature components (reuse, don't reinvent)
 
 - **`.etiqueta`** (`tokens.css` `@layer components` + `components/Etiqueta.tsx`): the
@@ -58,3 +75,5 @@ Base unit 4px (Tailwind default scale). Card padding `px-5 py-4`; section gaps
 - One depth strategy: surface shifts + soft borders. No drop shadows.
 - Store colour comes from `storeColor()`, never hardcoded per component.
 - New prices/numbers → `font-mono`. New surfaces → reuse `Panel`.
+- Font size only from the type scale (`text-body`, `text-title`…); no `text-[Npx]`.
+- Recurring selection pills → `Chip` from `ui.tsx`, never an inline `<button>`.

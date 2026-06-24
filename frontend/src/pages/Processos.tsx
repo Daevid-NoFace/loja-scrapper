@@ -13,8 +13,8 @@ function HealthBar({ store, atualizado }: { store: string; atualizado: string | 
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
-        <span className="text-[13px] font-500 text-ink-2">{storeLabel(store)}</span>
-        <span className="font-mono text-[12px] text-ink-3">{timeAgo(atualizado)}</span>
+        <span className="text-body font-500 text-ink-2">{storeLabel(store)}</span>
+        <span className="font-mono text-meta text-ink-3">{timeAgo(atualizado)}</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-inset">
         <div
@@ -44,15 +44,15 @@ export default function Processos() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-700 tracking-tight text-ink">
+          <h1 className="font-display text-h1 font-700 tracking-tight text-ink">
             Processos de Colheita
           </h1>
-          <p className="mt-1 text-[14px] text-ink-3">
+          <p className="mt-1 text-field text-ink-3">
             Controle os scrapes em tempo real. Atualiza a cada 3 segundos enquanto corre.
           </p>
         </div>
         <span
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-600 ${
+          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-body font-600 ${
             running
               ? "border-transparent bg-brand text-panel-2"
               : "border-line-2 bg-panel-2 text-ink-3"
@@ -125,7 +125,7 @@ export default function Processos() {
           </div>
 
           <Panel title="Registo em tempo real" hint="Saída do scrape em execução.">
-            <pre className="max-h-72 overflow-auto px-5 py-4 font-mono text-[12px] leading-relaxed text-ink-2">
+            <pre className="max-h-72 overflow-auto px-5 py-4 font-mono text-meta leading-relaxed text-ink-2">
               {tick?.log ?? "(a carregar…)"}
             </pre>
           </Panel>
@@ -134,7 +134,7 @@ export default function Processos() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="border-b border-line-2 text-left text-[12px] uppercase tracking-wider text-ink-3">
+                  <tr className="border-b border-line-2 text-left text-meta uppercase tracking-wider text-ink-3">
                     <th className="px-5 py-2.5">Loja</th>
                     <th className="px-3 py-2.5">Estado</th>
                     <th className="px-3 py-2.5 text-right">Produtos</th>
@@ -148,23 +148,23 @@ export default function Processos() {
                       className="store-spine border-b border-line"
                       style={{ ["--spine" as string]: storeColor(r.store) }}
                     >
-                      <td className="px-5 py-2.5 text-[13px] text-ink-2">
+                      <td className="px-5 py-2.5 text-body text-ink-2">
                         {storeLabel(r.store)}
                       </td>
                       <td className="px-3 py-2.5">
                         <StatusPill status={r.status} />
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono text-[13px] text-ink">
+                      <td className="px-3 py-2.5 text-right font-mono text-body text-ink">
                         {r.products_seen.toLocaleString("pt-PT")}
                       </td>
-                      <td className="px-5 py-2.5 text-right text-[12px] text-ink-3">
+                      <td className="px-5 py-2.5 text-right text-meta text-ink-3">
                         {timeAgo(r.started_at)}
                       </td>
                     </tr>
                   ))}
                   {runs.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-5 py-8 text-center text-[13px] text-ink-3">
+                      <td colSpan={4} className="px-5 py-8 text-center text-body text-ink-3">
                         Sem execuções registadas
                       </td>
                     </tr>
@@ -185,14 +185,14 @@ export default function Processos() {
                 style={{ ["--spine" as string]: storeColor(s.store) }}
               >
                 <div>
-                  <div className="text-[14px] font-600 text-ink">{storeLabel(s.store)}</div>
-                  <div className="text-[12px] text-ink-3">{timeAgo(s.atualizado)}</div>
+                  <div className="text-field font-600 text-ink">{storeLabel(s.store)}</div>
+                  <div className="text-meta text-ink-3">{timeAgo(s.atualizado)}</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono text-[15px] font-600 text-ink">
+                  <div className="font-mono text-title font-600 text-ink">
                     {s.produtos.toLocaleString("pt-PT")}
                   </div>
-                  <div className="font-mono text-[12px] text-promo-ink">
+                  <div className="font-mono text-meta text-promo-ink">
                     {(s.em_promo ?? 0).toLocaleString("pt-PT")} promo
                   </div>
                 </div>
@@ -214,7 +214,7 @@ function StatusPill({ status }: { status: string }) {
   };
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-[12px] font-600 ${map[status] ?? "bg-inset text-ink-3"}`}
+      className={`rounded-full px-2 py-0.5 text-meta font-600 ${map[status] ?? "bg-inset text-ink-3"}`}
     >
       {status}
     </span>

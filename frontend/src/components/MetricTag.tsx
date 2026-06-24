@@ -17,9 +17,9 @@ export function MetricTag({
       className="store-spine rounded-[var(--radius-tag)] border border-line bg-panel-2 px-4 py-3"
       style={{ ["--spine" as string]: accent }}
     >
-      <div className="text-[12px] font-500 uppercase tracking-wider text-ink-3">{label}</div>
-      <div className="mt-1 font-mono text-[26px] font-600 leading-none text-ink">{value}</div>
-      {foot && <div className="mt-1.5 text-[12px] text-ink-3">{foot}</div>}
+      <div className="text-meta font-500 uppercase tracking-wider text-ink-3">{label}</div>
+      <div className="mt-1 font-mono text-metric font-600 leading-none text-ink">{value}</div>
+      {foot && <div className="mt-1.5 text-meta text-ink-3">{foot}</div>}
     </div>
   );
 }

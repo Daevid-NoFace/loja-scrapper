@@ -19,11 +19,11 @@ export function Panel({
       {(title || hint) && (
         <header className="border-b border-line px-5 py-3.5">
           {title && (
-            <h2 className="font-display text-[15px] font-600 tracking-tight text-ink">
+            <h2 className="font-display text-title font-600 tracking-tight text-ink">
               {title}
             </h2>
           )}
-          {hint && <p className="mt-0.5 text-[13px] text-ink-3">{hint}</p>}
+          {hint && <p className="mt-0.5 text-body text-ink-3">{hint}</p>}
         </header>
       )}
       {children}
@@ -60,7 +60,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-tag)] border px-3.5 py-2 text-[13px] font-600 transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${BTN[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-tag)] border px-3.5 py-2 text-body font-600 transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${BTN[variant]} ${className}`}
     >
       {children}
     </button>
@@ -71,7 +71,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-[var(--radius-tag)] border border-line-2 bg-inset px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-brand ${props.className ?? ""}`}
+      className={`w-full rounded-[var(--radius-tag)] border border-line-2 bg-inset px-3.5 py-2.5 text-field text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-brand ${props.className ?? ""}`}
     />
   );
 }
@@ -98,7 +98,7 @@ export function Chip({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-500 transition-colors disabled:opacity-40 ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-body font-500 transition-colors disabled:opacity-40 ${
         active
           ? "border-transparent bg-ink text-panel-2"
           : "border-line-2 text-ink-2 hover:bg-inset"
@@ -115,8 +115,8 @@ export function Chip({
 export function PageHeader({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-6">
-      <h1 className="font-display text-2xl font-700 tracking-tight text-ink">{title}</h1>
-      {hint && <p className="mt-1 text-[14px] text-ink-3">{hint}</p>}
+      <h1 className="font-display text-h1 font-700 tracking-tight text-ink">{title}</h1>
+      {hint && <p className="mt-1 text-field text-ink-3">{hint}</p>}
     </div>
   );
 }

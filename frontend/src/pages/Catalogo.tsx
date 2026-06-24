@@ -40,7 +40,7 @@ export default function Catalogo() {
               {storeLabel(s)}
             </Chip>
           ))}
-          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-body text-ink-2">
             <input
               type="checkbox"
               checked={promos}
@@ -53,7 +53,7 @@ export default function Catalogo() {
       </Panel>
 
       <Panel>
-        <div className="flex items-center justify-between border-b border-line px-5 py-3 text-[13px] text-ink-3">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3 text-body text-ink-3">
           <span>
             <strong className="font-mono text-ink">{data?.count ?? 0}</strong> resultados
             {active.length > 0 && ` · ${active.map(storeLabel).join(", ")}`}

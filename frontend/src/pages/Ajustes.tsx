@@ -40,8 +40,8 @@ export default function Ajustes() {
                   onClick={() => setOpen(open === store ? null : store)}
                   className="flex w-full items-center justify-between px-5 py-3.5 text-left hover:bg-inset/50"
                 >
-                  <span className="text-[14px] font-600 text-ink">{storeLabel(store)}</span>
-                  <span className="text-[13px] text-ink-3">
+                  <span className="text-field font-600 text-ink">{storeLabel(store)}</span>
+                  <span className="text-body text-ink-3">
                     {cat.available.length === 0
                       ? "sem categorias ainda"
                       : `${nActive}/${cat.available.length} ativas`}
@@ -55,7 +55,7 @@ export default function Ajustes() {
                       return (
                         <label
                           key={c}
-                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-[12px] ${
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-meta ${
                             on ? "border-line-2 text-ink-2" : "border-line text-ink-4 line-through"
                           }`}
                         >
@@ -97,7 +97,7 @@ export default function Ajustes() {
       <Panel title="Estado geral" className="mt-5">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-line-2 text-left text-[12px] uppercase tracking-wider text-ink-3">
+            <tr className="border-b border-line-2 text-left text-meta uppercase tracking-wider text-ink-3">
               <th className="px-5 py-2.5">Loja</th>
               <th className="px-3 py-2.5 text-right">Produtos</th>
               <th className="px-3 py-2.5 text-right">Em promo</th>
@@ -111,21 +111,21 @@ export default function Ajustes() {
                 className="store-spine border-b border-line last:border-0"
                 style={{ ["--spine" as string]: storeColor(s.store) }}
               >
-                <td className="px-5 py-2.5 text-[13px] text-ink-2">{storeLabel(s.store)}</td>
-                <td className="px-3 py-2.5 text-right font-mono text-[13px] text-ink">
+                <td className="px-5 py-2.5 text-body text-ink-2">{storeLabel(s.store)}</td>
+                <td className="px-3 py-2.5 text-right font-mono text-body text-ink">
                   {s.produtos.toLocaleString("pt-PT")}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono text-[13px] text-promo-ink">
+                <td className="px-3 py-2.5 text-right font-mono text-body text-promo-ink">
                   {(s.em_promo ?? 0).toLocaleString("pt-PT")}
                 </td>
-                <td className="px-5 py-2.5 text-right text-[12px] text-ink-3">
+                <td className="px-5 py-2.5 text-right text-meta text-ink-3">
                   {s.atualizado?.replace("T", " ").replace("Z", "") ?? "—"}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="px-5 py-3 font-mono text-[12px] text-ink-4">
+        <p className="px-5 py-3 font-mono text-meta text-ink-4">
           {stats?.dbPath} · {stats?.dbSizeMB} MB
         </p>
       </Panel>
@@ -159,7 +159,7 @@ function ScheduleCard({
     <Panel title="Horário do scrape diário" hint="Reagenda o serviço launchd.">
       <div className="flex items-end gap-3 px-5 py-4">
         <label className="flex-1">
-          <span className="mb-1 block text-[12px] text-ink-3">Hora</span>
+          <span className="mb-1 block text-meta text-ink-3">Hora</span>
           <Input
             type="number"
             min={0}
@@ -169,7 +169,7 @@ function ScheduleCard({
           />
         </label>
         <label className="flex-1">
-          <span className="mb-1 block text-[12px] text-ink-3">Minuto</span>
+          <span className="mb-1 block text-meta text-ink-3">Minuto</span>
           <Input
             type="number"
             min={0}
@@ -182,8 +182,8 @@ function ScheduleCard({
           Aplicar
         </Button>
       </div>
-      {applied && <p className="px-5 pb-3 text-[13px] text-brand">Scrape agora às {applied}</p>}
-      {error && <p className="px-5 pb-3 text-[13px] text-up">{error}</p>}
+      {applied && <p className="px-5 pb-3 text-body text-brand">Scrape agora às {applied}</p>}
+      {error && <p className="px-5 pb-3 text-body text-up">{error}</p>}
     </Panel>
   );
 }
@@ -198,13 +198,13 @@ function MaintenanceCard() {
     <Panel title="Manutenção da base de dados">
       <div className="flex flex-col gap-3 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-ink-2">Limpar execuções com erro</span>
+          <span className="text-body text-ink-2">Limpar execuções com erro</span>
           <Button onClick={() => clear.mutate(undefined)} disabled={clear.isPending}>
             Limpar
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-[13px] text-ink-2">
+          <span className="flex items-center gap-2 text-body text-ink-2">
             Purgar inativos &gt;
             <input
               type="number"
@@ -212,7 +212,7 @@ function MaintenanceCard() {
               max={365}
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="w-16 rounded border border-line-2 bg-inset px-2 py-1 text-center font-mono text-[13px]"
+              className="w-16 rounded border border-line-2 bg-inset px-2 py-1 text-center font-mono text-body"
             />
             dias
           </span>
@@ -221,29 +221,29 @@ function MaintenanceCard() {
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-ink-2">Compactar base (VACUUM)</span>
+          <span className="text-body text-ink-2">Compactar base (VACUUM)</span>
           <Button onClick={() => vacuum.mutate(undefined)} disabled={vacuum.isPending}>
             VACUUM
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-[13px] text-ink-2">Exportar produtos ativos</span>
+          <span className="text-body text-ink-2">Exportar produtos ativos</span>
           <a
             href="/api/export/products.csv"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-tag)] border border-line-2 px-3.5 py-2 text-[13px] font-600 text-ink hover:bg-inset"
+            className="inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-tag)] border border-line-2 px-3.5 py-2 text-body font-600 text-ink hover:bg-inset"
           >
             CSV ↓
           </a>
         </div>
         {Boolean(clear.data || purge.data || vacuum.data) && (
-          <p className="text-[12px] text-brand">
+          <p className="text-meta text-brand">
             {clear.data ? `${(clear.data as { deleted: number }).deleted} execuções removidas. ` : ""}
             {purge.data ? `${(purge.data as { removed: number }).removed} produtos purgados. ` : ""}
             {vacuum.data ? "Base compactada." : ""}
           </p>
         )}
         {(clear.error || purge.error || vacuum.error) && (
-          <p className="text-[12px] text-up">
+          <p className="text-meta text-up">
             {(clear.error || purge.error || vacuum.error)?.message}
           </p>
         )}
