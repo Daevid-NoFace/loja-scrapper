@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { useHistSearch, useHistSeries } from "../api/hooks";
-import { Input, PageHeader, Panel } from "../components/ui";
+import { Chip, Input, PageHeader, Panel } from "../components/ui";
 import { storeColor } from "../lib/stores";
 import type { HistHit } from "../types";
 
@@ -69,22 +69,15 @@ export default function Historico() {
             {hits.map((h) => {
               const on = ids.includes(h.id);
               return (
-                <button
+                <Chip
                   key={h.id}
+                  active={on}
                   onClick={() => toggle(h)}
                   disabled={!on && picks.length >= 5}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] transition-colors disabled:opacity-40 ${
-                    on
-                      ? "border-transparent bg-ink text-panel-2"
-                      : "border-line-2 text-ink-2 hover:bg-inset"
-                  }`}
+                  dotColor={storeColor(h.store)}
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ background: storeColor(h.store) }}
-                  />
                   {h.name.slice(0, 36)}
-                </button>
+                </Chip>
               );
             })}
           </div>

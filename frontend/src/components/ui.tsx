@@ -76,6 +76,42 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   );
 }
 
+/** A rounded selection chip — store filter, product picker, etc. The optional
+ *  dot is a store-colour cue; active = selected (inked) state. */
+export function Chip({
+  children,
+  active = false,
+  onClick,
+  disabled,
+  dotColor,
+  className = "",
+}: {
+  children: ReactNode;
+  active?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
+  dotColor?: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-500 transition-colors disabled:opacity-40 ${
+        active
+          ? "border-transparent bg-ink text-panel-2"
+          : "border-line-2 text-ink-2 hover:bg-inset"
+      } ${className}`}
+    >
+      {dotColor && (
+        <span className="h-2 w-2 rounded-full" style={{ background: dotColor }} />
+      )}
+      {children}
+    </button>
+  );
+}
+
 export function PageHeader({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-6">

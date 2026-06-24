@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCatalogo, useStores } from "../api/hooks";
-import { Input, PageHeader, Panel } from "../components/ui";
+import { Chip, Input, PageHeader, Panel } from "../components/ui";
 import { ProductTable } from "../components/ProductTable";
 import { storeColor, storeLabel } from "../lib/stores";
 
@@ -30,26 +30,16 @@ export default function Catalogo() {
           placeholder="azeite virgem extra, leite meio gordo…"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {stores.map((s) => {
-            const on = active.includes(s);
-            return (
-              <button
-                key={s}
-                onClick={() => toggle(s)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-500 transition-colors ${
-                  on
-                    ? "border-transparent bg-ink text-panel-2"
-                    : "border-line-2 text-ink-2 hover:bg-inset"
-                }`}
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ background: storeColor(s) }}
-                />
-                {storeLabel(s)}
-              </button>
-            );
-          })}
+          {stores.map((s) => (
+            <Chip
+              key={s}
+              active={active.includes(s)}
+              onClick={() => toggle(s)}
+              dotColor={storeColor(s)}
+            >
+              {storeLabel(s)}
+            </Chip>
+          ))}
           <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">
             <input
               type="checkbox"
