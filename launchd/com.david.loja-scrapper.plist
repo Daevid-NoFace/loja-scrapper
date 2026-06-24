@@ -6,10 +6,10 @@
     <string>com.david.loja-scrapper</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/david_nhclima/.local/bin/uv</string>
+        <string>/opt/homebrew/bin/uv</string>
         <string>run</string>
         <string>--project</string>
-        <string>/Users/david_nhclima/Documents/dev/loja-scrapper</string>
+        <string>/Users/david-nhclima/Documents/dev/loja-scrapper</string>
         <string>python</string>
         <string>-m</string>
         <string>loja_scrapper.run_scrape</string>
@@ -22,10 +22,10 @@
         <integer>30</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper/data/scrape.log</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper/data/scrape.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper/data/scrape.err.log</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper/data/scrape.err.log</string>
     <key>WorkingDirectory</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper</string>
 </dict>
 </plist>

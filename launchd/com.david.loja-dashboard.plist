@@ -6,10 +6,10 @@
     <string>com.david.loja-dashboard</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/david_nhclima/.local/bin/uv</string>
+        <string>/opt/homebrew/bin/uv</string>
         <string>run</string>
         <string>--project</string>
-        <string>/Users/david_nhclima/Documents/dev/loja-scrapper</string>
+        <string>/Users/david-nhclima/Documents/dev/loja-scrapper</string>
         <string>python</string>
         <string>-m</string>
         <string>loja_scrapper.web</string>
@@ -19,10 +19,10 @@
     <key>KeepAlive</key>
     <true/>
     <key>StandardOutPath</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper/data/dashboard.log</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper/data/dashboard.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper/data/dashboard.err.log</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper/data/dashboard.err.log</string>
     <key>WorkingDirectory</key>
-    <string>/Users/david_nhclima/Documents/dev/loja-scrapper</string>
+    <string>/Users/david-nhclima/Documents/dev/loja-scrapper</string>
 </dict>
 </plist>
