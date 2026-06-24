@@ -74,7 +74,7 @@ export default function Processos() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
         {/* Left: controls + metrics + log */}
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <Panel title="Iniciar colheita" hint="Escolha uma loja ou recolha todas de uma vez.">
             <div className="flex flex-wrap gap-2 px-5 py-4">
               {perStore.map((s) => (
