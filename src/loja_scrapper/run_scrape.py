@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from . import DB_PATH
+from . import watchlist
 from .db import connect, deactivate_missing, finish_run, start_run, upsert_product
 from .notify import notify
 from .scrapers import SCRAPERS
@@ -95,18 +96,28 @@ def main() -> int:
     pid_file.write_text(str(os.getpid()))
     conn = connect(args.db)
     results: list[dict] = []
+    alerts: list[dict] = []
     try:
         for store in stores:
             results.append(scrape_store(conn, store, args.max_products))
+        # Watchlist hits — only for real (non-capped) runs, so test scrapes are quiet.
+        if args.max_products is None:
+            alerts = watchlist.evaluate_and_record(conn)
     finally:
         conn.close()
         pid_file.unlink(missing_ok=True)
 
-    # Anomaly heads-up — only for real (non-capped) runs, so test scrapes are quiet.
     if args.max_products is None:
         problems = scrape_anomalies(results)
         if problems:
             notify("Scrape com problemas", "; ".join(problems))
+        for a in alerts:
+            p = a["product"]
+            price = p["promo_price"] if p["promo_price"] is not None else p["price"]
+            notify(
+                f"Alerta de preço: {a['query']}",
+                f"{p['name']} — {price:.2f}€ ({p['store']}). {', '.join(a['reasons'])}",
+            )
     return 0
 
 

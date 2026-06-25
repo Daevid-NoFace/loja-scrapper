@@ -50,6 +50,18 @@ CREATE TABLE IF NOT EXISTS scrape_runs (
     detail TEXT
 );
 
+CREATE TABLE IF NOT EXISTS watches (
+    id INTEGER PRIMARY KEY,
+    query TEXT NOT NULL,
+    target_price REAL,
+    target_unit_price REAL,
+    stores TEXT,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    last_triggered_at TEXT,
+    last_triggered_detail TEXT
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS products_fts USING fts5(
     name, brand, category,
     content='products', content_rowid='id',
