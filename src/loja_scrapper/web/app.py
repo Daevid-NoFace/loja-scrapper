@@ -9,7 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .routers import ajustes, catalogo, comparador, core, historico, processos
+from .routers import (
+    ajustes,
+    assistant,
+    catalogo,
+    comparador,
+    core,
+    historico,
+    processos,
+)
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -23,7 +31,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (core, processos, catalogo, comparador, historico, ajustes):
+for module in (core, processos, catalogo, comparador, historico, ajustes, assistant):
     app.include_router(module.router)
 
 

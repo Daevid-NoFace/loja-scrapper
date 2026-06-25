@@ -21,3 +21,12 @@ class ScheduleUpdate(BaseModel):
 
 class PurgeRequest(BaseModel):
     days: int = Field(default=60, ge=1, le=3650)
+
+
+class AssistantSettings(BaseModel):
+    provider_label: str = ""
+    base_url: str = ""
+    model: str = ""
+    # Write-only: omit / "" leaves the stored key untouched; a masked value
+    # (starting with the bullet) is ignored so the UI can echo it back safely.
+    api_key: str | None = None
