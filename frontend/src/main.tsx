@@ -7,6 +7,7 @@ import Processos from "./pages/Processos";
 import Catalogo from "./pages/Catalogo";
 import Comparador from "./pages/Comparador";
 import Historico from "./pages/Historico";
+import Alertas from "./pages/Alertas";
 import Assistente from "./pages/Assistente";
 import Ajustes from "./pages/Ajustes";
 import "./styles/tokens.css";
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
       { path: "catalogo", element: <Catalogo /> },
       { path: "comparador", element: <Comparador /> },
       { path: "historico", element: <Historico /> },
+      { path: "alertas", element: <Alertas /> },
       { path: "assistente", element: <Assistente /> },
       { path: "ajustes", element: <Ajustes /> },
     ],

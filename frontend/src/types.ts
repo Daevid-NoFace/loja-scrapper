@@ -112,3 +112,17 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
+
+export interface Watch {
+  id: number;
+  query: string;
+  target_price: number | null;
+  target_unit_price: number | null;
+  stores: string | null;
+  active: number;
+  created_at: string;
+  last_triggered_at: string | null;
+  best: ProductRow | null;
+  triggered: boolean;
+  reasons: string[];
+}

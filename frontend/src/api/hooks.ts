@@ -9,6 +9,7 @@ import type {
   HistHit,
   Series,
   StatsResponse,
+  Watch,
 } from "../types";
 
 export const useStores = () =>
@@ -132,6 +133,38 @@ export function useTestAssistant() {
       api<{ ok: boolean; error: string | null }>("/api/assistant/test", {
         method: "POST",
       }),
+  });
+}
+
+export const useWatches = () =>
+  useQuery({ queryKey: ["watches"], queryFn: () => api<Watch[]>("/api/watches") });
+
+export function useAddWatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      query: string;
+      target_price?: number;
+      target_unit_price?: number;
+    }) => api<Watch>("/api/watches", { method: "POST", body: JSON.stringify(body) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["watches"] }),
+  });
+}
+
+export function useToggleWatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: number; active: boolean }) =>
+      api(`/api/watches/${v.id}`, { method: "PUT", body: JSON.stringify({ active: v.active }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["watches"] }),
+  });
+}
+
+export function useDeleteWatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api(`/api/watches/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["watches"] }),
   });
 }
 
