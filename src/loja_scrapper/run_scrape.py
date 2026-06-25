@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import DB_PATH
 from .db import connect, deactivate_missing, finish_run, start_run, upsert_product
+from .notify import notify
 from .scrapers import SCRAPERS
 
 log = logging.getLogger("loja_scrapper")
@@ -23,10 +24,12 @@ log = logging.getLogger("loja_scrapper")
 MIN_PRODUCTS_FOR_DELIST = 500
 
 
-def scrape_store(conn, store: str, max_products: int | None) -> None:
+def scrape_store(conn, store: str, max_products: int | None) -> dict:
+    """Scrape one store. Returns {store, status, products_seen} for anomaly checks."""
     run_id = start_run(conn, store)
     scraper = SCRAPERS[store](max_products=max_products)
     seen: set[str] = set()
+    status = "error"
     try:
         for i, product in enumerate(scraper.iter_products(), 1):
             upsert_product(conn, store, product)
@@ -44,6 +47,7 @@ def scrape_store(conn, store: str, max_products: int | None) -> None:
         if not max_products and len(seen) >= MIN_PRODUCTS_FOR_DELIST:
             deactivated = deactivate_missing(conn, store, seen)
             conn.commit()
+        status = "ok"
         finish_run(conn, run_id, "ok", len(seen), f"deactivated={deactivated}")
         log.info("[%s] done: %d products, %d delisted", store, len(seen), deactivated)
     except Exception as e:
@@ -52,6 +56,19 @@ def scrape_store(conn, store: str, max_products: int | None) -> None:
         log.exception("[%s] failed after %d products", store, len(seen))
     finally:
         scraper.close()
+    return {"store": store, "status": status, "products_seen": len(seen)}
+
+
+def scrape_anomalies(results: list[dict]) -> list[str]:
+    """Flag store outcomes worth a heads-up: a failed run, or a suspiciously
+    low full-run count (likely a scraper that broke mid-way)."""
+    out: list[str] = []
+    for r in results:
+        if r["status"] != "ok":
+            out.append(f"{r['store']}: falhou")
+        elif r["products_seen"] < MIN_PRODUCTS_FOR_DELIST:
+            out.append(f"{r['store']}: só {r['products_seen']} produtos")
+    return out
 
 
 def main() -> int:
@@ -77,12 +94,19 @@ def main() -> int:
     pid_file.parent.mkdir(parents=True, exist_ok=True)
     pid_file.write_text(str(os.getpid()))
     conn = connect(args.db)
+    results: list[dict] = []
     try:
         for store in stores:
-            scrape_store(conn, store, args.max_products)
+            results.append(scrape_store(conn, store, args.max_products))
     finally:
         conn.close()
         pid_file.unlink(missing_ok=True)
+
+    # Anomaly heads-up — only for real (non-capped) runs, so test scrapes are quiet.
+    if args.max_products is None:
+        problems = scrape_anomalies(results)
+        if problems:
+            notify("Scrape com problemas", "; ".join(problems))
     return 0
 
 
