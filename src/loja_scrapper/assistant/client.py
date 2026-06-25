@@ -34,7 +34,9 @@ def make_client() -> tuple["OpenAI", str]:
 
     # Local/keyless servers reject an empty key string; send a harmless placeholder.
     key = settings.get_key() or "not-needed"
-    client = OpenAI(base_url=s["base_url"], api_key=key)
+    # Bound wall-clock per request: the SDK default is 600s with 2 retries, so a
+    # hung provider could otherwise pin a whole 8-round turn for minutes.
+    client = OpenAI(base_url=s["base_url"], api_key=key, timeout=120.0, max_retries=1)
     return client, s["model"]
 
 

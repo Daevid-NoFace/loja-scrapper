@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -30,3 +32,12 @@ class AssistantSettings(BaseModel):
     # Write-only: omit / "" leaves the stored key untouched; a masked value
     # (starting with the bullet) is ignored so the UI can echo it back safely.
     api_key: str | None = None
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=40)

@@ -7,11 +7,17 @@ key is never logged or echoed in error messages.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
+
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 
-from loja_scrapper.assistant import client, settings
+from loja_scrapper import DB_PATH
+from loja_scrapper.assistant import agent, client, settings
+from loja_scrapper.db import connect
 
-from ..schemas import AssistantSettings
+from ..schemas import AssistantSettings, ChatRequest
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
@@ -61,3 +67,33 @@ def delete_key() -> dict:
 def test_connection() -> dict:
     ok, error = client.test_connection()
     return {"ok": ok, "error": error}
+
+
+@router.post("/chat")
+def chat(body: ChatRequest) -> StreamingResponse:
+    """Stream the assistant's answer as SSE frames (token/tool/error/done).
+
+    Uses its own DB connection for the lifetime of the stream — a per-request
+    dependency would be torn down before streaming finishes.
+    """
+    history = [{"role": m.role, "content": m.content} for m in body.messages]
+
+    def gen() -> Iterator[str]:
+        # gen() runs lazily, after headers are sent — so a connect() failure here
+        # must surface as an SSE error frame, not an opaque broken stream.
+        try:
+            conn = connect(DB_PATH)
+        except Exception as e:  # noqa: BLE001
+            payload = json.dumps({"message": f"{type(e).__name__}: {e}"}, ensure_ascii=False)
+            yield f"event: error\ndata: {payload}\n\n"
+            return
+        try:
+            yield from agent.run_chat(history, conn)
+        finally:
+            conn.close()
+
+    return StreamingResponse(
+        gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
