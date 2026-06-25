@@ -6,6 +6,7 @@ const NAV = [
   { to: "/catalogo", label: "Catálogo", glyph: "▦" },
   { to: "/comparador", label: "Comparador", glyph: "⇄" },
   { to: "/historico", label: "Histórico", glyph: "↗" },
+  { to: "/assistente", label: "Assistente", glyph: "✦" },
   { to: "/ajustes", label: "Ajustes", glyph: "⚙" },
 ];
 

@@ -90,3 +90,8 @@ export interface AssistantSettings {
   has_key: boolean;
   key_masked: string | null;
 }
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
