@@ -41,3 +41,14 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+
+
+class WatchCreate(BaseModel):
+    query: str = Field(min_length=1, max_length=200)
+    target_price: float | None = Field(default=None, gt=0)
+    target_unit_price: float | None = Field(default=None, gt=0)
+    stores: list[str] = Field(default_factory=list)
+
+
+class WatchToggle(BaseModel):
+    active: bool

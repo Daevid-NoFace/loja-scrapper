@@ -17,6 +17,7 @@ from .routers import (
     core,
     historico,
     processos,
+    watchlist,
 )
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -31,7 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (core, processos, catalogo, comparador, historico, ajustes, assistant):
+for module in (core, processos, catalogo, comparador, historico, ajustes, assistant, watchlist):
     app.include_router(module.router)
 
 
