@@ -19,6 +19,7 @@ import json
 import sqlite3
 from collections.abc import Iterator
 
+from .. import health
 from .client import AssistantNotConfigured, make_client
 from .tools import TOOL_SCHEMAS, dispatch, summarize
 
@@ -53,7 +54,11 @@ def run_chat(history: list[dict], conn: sqlite3.Connection) -> Iterator[str]:
         yield _sse("error", {"message": str(e)})
         return
 
-    messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    # Ground every turn in real freshness so the assistant can't confidently
+    # answer off a silently-stale store (data-trust).
+    note = health.freshness_note(conn)
+    system = f"{SYSTEM_PROMPT}\n\n{note}" if note else SYSTEM_PROMPT
+    messages: list[dict] = [{"role": "system", "content": system}]
     messages += history[-MAX_HISTORY:]
 
     try:
