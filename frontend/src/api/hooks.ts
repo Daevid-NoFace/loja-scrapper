@@ -5,6 +5,7 @@ import type {
   CatalogoResponse,
   ComparadorResponse,
   ConfigResponse,
+  HealthResponse,
   HistHit,
   Series,
   StatsResponse,
@@ -15,6 +16,9 @@ export const useStores = () =>
 
 export const useStats = () =>
   useQuery({ queryKey: ["stats"], queryFn: () => api<StatsResponse>("/api/stats") });
+
+export const useHealth = () =>
+  useQuery({ queryKey: ["health"], queryFn: () => api<HealthResponse>("/api/health") });
 
 export const useCatalogo = (q: string, stores: string[], promos: boolean) =>
   useQuery({

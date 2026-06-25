@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { useStats } from "./api/hooks";
+import { useHealth, useStats } from "./api/hooks";
 
 const NAV = [
   { to: "/processos", label: "Processos", glyph: "◉" },
@@ -12,7 +12,9 @@ const NAV = [
 
 export default function App() {
   const { data: stats } = useStats();
+  const { data: health } = useHealth();
   const total = stats?.perStore.reduce((n, s) => n + s.produtos, 0) ?? null;
+  const issues = health?.stores.filter((s) => s.status !== "ok").length ?? 0;
 
   return (
     <div className="flex min-h-screen">
@@ -44,9 +46,25 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="mt-auto px-3 pt-6 text-meta text-ink-4">
-          {total != null ? `${total.toLocaleString("pt-PT")} produtos` : "—"}
-          {stats ? ` · ${stats.dbSizeMB} MB` : ""}
+        <div className="mt-auto flex flex-col gap-1.5 px-3 pt-6">
+          {health &&
+            (issues > 0 ? (
+              <NavLink
+                to="/processos"
+                className="flex items-center gap-1.5 text-meta font-600 text-up hover:underline"
+              >
+                <span>⚠</span>
+                {issues} loja{issues > 1 ? "s" : ""} desatualizada{issues > 1 ? "s" : ""}
+              </NavLink>
+            ) : (
+              <div className="flex items-center gap-1.5 text-meta text-ink-4">
+                <span className="text-brand">✓</span> dados atualizados
+              </div>
+            ))}
+          <div className="text-meta text-ink-4">
+            {total != null ? `${total.toLocaleString("pt-PT")} produtos` : "—"}
+            {stats ? ` · ${stats.dbSizeMB} MB` : ""}
+          </div>
         </div>
       </aside>
 

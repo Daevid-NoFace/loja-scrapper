@@ -47,6 +47,23 @@ export interface StatsResponse {
   dbSizeMB: number;
 }
 
+export interface StoreHealth {
+  store: string;
+  label: string;
+  products: number;
+  last_seen: string | null;
+  age_days: number | null;
+  stale: boolean;
+  empty: boolean;
+  status: "ok" | "stale" | "empty";
+  last_run_status: string | null;
+}
+
+export interface HealthResponse {
+  stores: StoreHealth[];
+  anyIssues: boolean;
+}
+
 export interface CatalogoResponse {
   count: number;
   items: ProductRow[];

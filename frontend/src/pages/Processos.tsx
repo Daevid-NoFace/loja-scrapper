@@ -1,4 +1,4 @@
-import { useStartScrape, useStats, useStopScrape } from "../api/hooks";
+import { useHealth, useStartScrape, useStats, useStopScrape } from "../api/hooks";
 import { useEventSource } from "../api/useEventSource";
 import { Button, Panel } from "../components/ui";
 import { MetricTag } from "../components/MetricTag";
@@ -7,19 +7,37 @@ import { hoursSince, timeAgo } from "../lib/format";
 import type { Tick } from "../types";
 
 /** Freshness bar: full & green when just scraped, draining toward stale (24h+). */
-function HealthBar({ store, atualizado }: { store: string; atualizado: string | null }) {
+function HealthBar({
+  store,
+  atualizado,
+  status,
+}: {
+  store: string;
+  atualizado: string | null;
+  status?: "ok" | "stale" | "empty";
+}) {
   const h = hoursSince(atualizado);
   const pct = h == null ? 0 : Math.max(4, Math.round((1 - Math.min(h, 24) / 24) * 100));
+  const flagged = status === "stale" || status === "empty";
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
         <span className="text-body font-500 text-ink-2">{storeLabel(store)}</span>
-        <span className="font-mono text-meta text-ink-3">{timeAgo(atualizado)}</span>
+        {flagged ? (
+          <span className="rounded-full bg-up/12 px-2 py-0.5 text-meta font-600 text-up">
+            {status === "empty" ? "sem dados" : "desatualizado"}
+          </span>
+        ) : (
+          <span className="font-mono text-meta text-ink-3">{timeAgo(atualizado)}</span>
+        )}
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-inset">
         <div
           className="h-full rounded-full transition-all"
-          style={{ width: `${pct}%`, background: storeColor(store) }}
+          style={{
+            width: flagged ? "100%" : `${pct}%`,
+            background: flagged ? "var(--color-up)" : storeColor(store),
+          }}
         />
       </div>
     </div>
@@ -28,6 +46,8 @@ function HealthBar({ store, atualizado }: { store: string; atualizado: string | 
 
 export default function Processos() {
   const { data: stats } = useStats();
+  const { data: health } = useHealth();
+  const healthByStore = new Map((health?.stores ?? []).map((s) => [s.store, s.status]));
   const tick = useEventSource<Tick>("/api/scrape/stream", "tick");
   const start = useStartScrape();
   const stop = useStopScrape();
@@ -67,7 +87,12 @@ export default function Processos() {
       <Panel className="mb-5 px-5 py-4">
         <div className="grid gap-5 sm:grid-cols-3">
           {perStore.map((s) => (
-            <HealthBar key={s.store} store={s.store} atualizado={s.atualizado} />
+            <HealthBar
+              key={s.store}
+              store={s.store}
+              atualizado={s.atualizado}
+              status={healthByStore.get(s.store)}
+            />
           ))}
         </div>
       </Panel>

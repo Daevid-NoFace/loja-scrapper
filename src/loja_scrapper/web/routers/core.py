@@ -6,7 +6,7 @@ import sqlite3
 
 from fastapi import APIRouter, Depends
 
-from loja_scrapper import DB_PATH
+from loja_scrapper import DB_PATH, health
 
 from ..deps import VALID_STORES, get_db
 from ..queries import per_store_stats
@@ -27,3 +27,9 @@ def stats(conn: sqlite3.Connection = Depends(get_db)) -> dict:
         "dbPath": str(DB_PATH),
         "dbSizeMB": size_mb,
     }
+
+
+@router.get("/health")
+def health_check(conn: sqlite3.Connection = Depends(get_db)) -> dict:
+    rows = health.store_health(conn)
+    return {"stores": rows, "anyIssues": any(r["status"] != "ok" for r in rows)}
