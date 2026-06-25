@@ -3,10 +3,11 @@
 ``run_chat`` yields Server-Sent-Event frames (the route wraps it in a
 StreamingResponse). Event types:
 
-- ``token`` ``{"text": "..."}``      incremental answer text
-- ``tool``  ``{"name","args","summary"}``  a tool call just executed
-- ``error`` ``{"message": "..."}``   fatal, sanitised (never includes the key)
-- ``done``  ``{"truncated": bool}``  end of turn
+- ``token``     ``{"text": "..."}``  incremental answer text
+- ``reasoning`` ``{"text": "..."}``  incremental thinking (reasoning models)
+- ``tool``      ``{"name","args","summary"}``  a tool call just executed
+- ``error``     ``{"message": "..."}``  fatal, sanitised (never includes the key)
+- ``done``      ``{"truncated": bool}``  end of turn
 
 Safety caps: at most ``MAX_ROUNDS`` model↔tool rounds and ``MAX_TOKENS`` output
 tokens per model call, so a model stuck calling tools can't loop forever or
@@ -24,7 +25,9 @@ from .client import AssistantNotConfigured, make_client
 from .tools import TOOL_SCHEMAS, dispatch, summarize
 
 MAX_ROUNDS = 8
-MAX_TOKENS = 1024
+# Generous so reasoning models (which spend tokens "thinking" before any answer)
+# still reach a final response within a round.
+MAX_TOKENS = 2048
 MAX_HISTORY = 24  # trailing messages kept from the client
 
 SYSTEM_PROMPT = (
@@ -83,6 +86,14 @@ def run_chat(history: list[dict], conn: sqlite3.Connection) -> Iterator[str]:
                 if getattr(delta, "content", None):
                     content += delta.content
                     yield _sse("token", {"text": delta.content})
+                # Reasoning models (e.g. Gemma 4, via LM Studio) stream their
+                # thinking in reasoning_content/reasoning, not content — surface it
+                # so the turn isn't a blank, frozen-looking wait.
+                rthink = getattr(delta, "reasoning_content", None) or getattr(
+                    delta, "reasoning", None
+                )
+                if rthink:
+                    yield _sse("reasoning", {"text": rthink})
                 for tc in getattr(delta, "tool_calls", None) or []:
                     slot = calls.setdefault(tc.index, {"id": "", "name": "", "args": ""})
                     if tc.id:

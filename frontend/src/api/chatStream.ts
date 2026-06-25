@@ -12,6 +12,7 @@ export interface ToolEvent {
 
 export interface ChatHandlers {
   onToken: (text: string) => void;
+  onReasoning: (text: string) => void;
   onTool: (t: ToolEvent) => void;
   onError: (message: string) => void;
   onDone: (d: { truncated: boolean }) => void;
@@ -93,6 +94,9 @@ function handleFrame(frame: string, h: ChatHandlers): void {
   switch (event) {
     case "token":
       h.onToken(p.text ?? "");
+      break;
+    case "reasoning":
+      h.onReasoning(p.text ?? "");
       break;
     case "tool":
       h.onTool({ name: p.name ?? "", args: p.args ?? "", summary: p.summary ?? "" });

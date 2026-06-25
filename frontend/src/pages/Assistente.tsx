@@ -7,6 +7,7 @@ import type { ChatMessage } from "../types";
 interface Msg {
   role: "user" | "assistant";
   content: string;
+  reasoning?: string;
   tools?: ToolEvent[];
   error?: string;
   truncated?: boolean;
@@ -60,6 +61,7 @@ export default function Assistente() {
       history,
       {
         onToken: (t) => patchLast((m) => ({ ...m, content: m.content + t })),
+        onReasoning: (t) => patchLast((m) => ({ ...m, reasoning: (m.reasoning ?? "") + t })),
         onTool: (t) => patchLast((m) => ({ ...m, tools: [...(m.tools ?? []), t] })),
         onError: (msg) => patchLast((m) => ({ ...m, error: msg })),
         onDone: (d) => patchLast((m) => ({ ...m, truncated: d.truncated })),
@@ -152,9 +154,21 @@ function Bubble({ m, streaming }: { m: Msg; streaming: boolean }) {
       </div>
     );
 
-  const thinking = streaming && !m.content && (m.tools?.length ?? 0) === 0;
+  const showReasoning = m.reasoning && (streaming || !m.content);
+  const thinking =
+    streaming && !m.content && !m.reasoning && (m.tools?.length ?? 0) === 0;
   return (
     <div className="max-w-[88%]">
+      {showReasoning && (
+        <details className="mb-2" open={!m.content}>
+          <summary className="cursor-pointer select-none text-meta text-ink-4">
+            {m.content ? "raciocínio" : "a pensar…"}
+          </summary>
+          <div className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap border-l-2 border-line-2 pl-3 text-meta italic text-ink-4">
+            {m.reasoning}
+          </div>
+        </details>
+      )}
       {m.tools && m.tools.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {m.tools.map((t, i) => (
