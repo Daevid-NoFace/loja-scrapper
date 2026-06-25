@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 import type {
+  AssistantSettings,
   CatalogoResponse,
   ComparadorResponse,
   ConfigResponse,
@@ -87,6 +88,46 @@ export function usePutSchedule() {
         body: JSON.stringify(body),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["config"] }),
+  });
+}
+
+export const useAssistantSettings = () =>
+  useQuery({
+    queryKey: ["assistant-settings"],
+    queryFn: () => api<AssistantSettings>("/api/assistant/settings"),
+  });
+
+export function usePutAssistantSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      provider_label: string;
+      base_url: string;
+      model: string;
+      api_key?: string;
+    }) =>
+      api<AssistantSettings>("/api/assistant/settings", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["assistant-settings"] }),
+  });
+}
+
+export function useDeleteAssistantKey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api("/api/assistant/key", { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["assistant-settings"] }),
+  });
+}
+
+export function useTestAssistant() {
+  return useMutation({
+    mutationFn: () =>
+      api<{ ok: boolean; error: string | null }>("/api/assistant/test", {
+        method: "POST",
+      }),
   });
 }
 

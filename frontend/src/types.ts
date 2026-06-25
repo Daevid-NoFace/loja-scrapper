@@ -81,3 +81,12 @@ export interface ConfigResponse {
   categories: Record<string, StoreCategories>;
   schedule: { hour: number; minute: number };
 }
+
+export interface AssistantSettings {
+  configured: boolean;
+  provider_label: string;
+  base_url: string;
+  model: string;
+  has_key: boolean;
+  key_masked: string | null;
+}

@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import {
+  useAssistantSettings,
   useConfig,
+  useDeleteAssistantKey,
   useMaintenance,
+  usePutAssistantSettings,
   usePutCategories,
   usePutSchedule,
   useStats,
+  useTestAssistant,
 } from "../api/hooks";
 import { Button, Input, PageHeader, Panel } from "../components/ui";
 import { storeColor, storeLabel } from "../lib/stores";
@@ -93,6 +97,8 @@ export default function Ajustes() {
         <MaintenanceCard />
       </div>
 
+      <AssistantCard />
+
       {/* Stats */}
       <Panel title="Estado geral" className="mt-5">
         <table className="w-full border-collapse">
@@ -130,6 +136,129 @@ export default function Ajustes() {
         </p>
       </Panel>
     </div>
+  );
+}
+
+function AssistantCard() {
+  const { data } = useAssistantSettings();
+  const save = usePutAssistantSettings();
+  const del = useDeleteAssistantKey();
+  const test = useTestAssistant();
+
+  const [label, setLabel] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [model, setModel] = useState("");
+  const [key, setKey] = useState("");
+
+  useEffect(() => {
+    if (data) {
+      setLabel(data.provider_label);
+      setBaseUrl(data.base_url);
+      setModel(data.model);
+    }
+  }, [data]);
+
+  const onSave = () => {
+    const trimmed = key.trim();
+    save.mutate(
+      {
+        provider_label: label,
+        base_url: baseUrl,
+        model,
+        ...(trimmed ? { api_key: trimmed } : {}),
+      },
+      { onSuccess: () => setKey("") },
+    );
+  };
+
+  return (
+    <Panel
+      title="Assistente IA"
+      hint="Perguntas sobre preços em linguagem natural. Compatível com OpenAI, OpenRouter ou modelos locais (Ollama, LM Studio)."
+      className="mt-5"
+    >
+      <div className="flex flex-col gap-4 px-5 py-4">
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="block">
+            <span className="mb-1 block text-meta text-ink-3">Fornecedor</span>
+            <Input
+              placeholder="OpenAI, Ollama…"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+            />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="mb-1 block text-meta text-ink-3">Base URL</span>
+            <Input
+              placeholder="https://api.openai.com/v1"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+              className="font-mono"
+            />
+          </label>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="block">
+            <span className="mb-1 block text-meta text-ink-3">Modelo</span>
+            <Input
+              placeholder="gpt-4o-mini"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              className="font-mono"
+            />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="mb-1 block text-meta text-ink-3">
+              Chave API
+              {data?.has_key && (
+                <span className="ml-1 font-mono text-ink-4">· guardada {data.key_masked}</span>
+              )}
+            </span>
+            <Input
+              type="password"
+              autoComplete="off"
+              placeholder={
+                data?.has_key
+                  ? "•••• (vazio mantém a atual)"
+                  : "sk-…  (vazio para modelos locais)"
+              }
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              className="font-mono"
+            />
+          </label>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" disabled={save.isPending} onClick={onSave}>
+            Guardar
+          </Button>
+          <Button disabled={test.isPending || !data?.configured} onClick={() => test.mutate()}>
+            {test.isPending ? "A testar…" : "Testar ligação"}
+          </Button>
+          {data?.has_key && (
+            <Button variant="danger" disabled={del.isPending} onClick={() => del.mutate()}>
+              Remover chave
+            </Button>
+          )}
+          <span className="ml-auto text-meta">
+            {data?.configured ? (
+              <span className="text-brand">Configurado</span>
+            ) : (
+              <span className="text-ink-4">Por configurar</span>
+            )}
+          </span>
+        </div>
+        {save.isSuccess && !save.isPending && (
+          <p className="text-meta text-brand">Definições guardadas.</p>
+        )}
+        {save.error && <p className="text-meta text-up">{save.error.message}</p>}
+        {test.data && (
+          <p className={`text-meta ${test.data.ok ? "text-brand" : "text-up"}`}>
+            {test.data.ok ? "Ligação OK." : `Falhou: ${test.data.error}`}
+          </p>
+        )}
+      </div>
+    </Panel>
   );
 }
 
