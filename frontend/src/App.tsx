@@ -1,14 +1,31 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import {
+  ArrowLeftRight,
+  Bell,
+  Check,
+  LayoutGrid,
+  LineChart,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Radio,
+  Settings,
+  Sparkles,
+  TriangleAlert,
+} from "lucide-react";
+import { LogoLockup, LogoMark } from "./components/Logo";
 import { useHealth, useStats } from "./api/hooks";
 
+const SIDEBAR_KEY = "sidebar.collapsed";
+
 const NAV = [
-  { to: "/processos", label: "Processos", glyph: "◉" },
-  { to: "/catalogo", label: "Catálogo", glyph: "▦" },
-  { to: "/comparador", label: "Comparador", glyph: "⇄" },
-  { to: "/historico", label: "Histórico", glyph: "↗" },
-  { to: "/alertas", label: "Alertas", glyph: "◎" },
-  { to: "/assistente", label: "Assistente", glyph: "✦" },
-  { to: "/ajustes", label: "Ajustes", glyph: "⚙" },
+  { to: "/processos", label: "Processos", Icon: Radio },
+  { to: "/catalogo", label: "Catálogo", Icon: LayoutGrid },
+  { to: "/comparador", label: "Comparador", Icon: ArrowLeftRight },
+  { to: "/historico", label: "Histórico", Icon: LineChart },
+  { to: "/alertas", label: "Alertas", Icon: Bell },
+  { to: "/assistente", label: "Assistente", Icon: Sparkles },
+  { to: "/ajustes", label: "Ajustes", Icon: Settings },
 ];
 
 export default function App() {
@@ -17,15 +34,53 @@ export default function App() {
   const total = stats?.perStore.reduce((n, s) => n + s.produtos, 0) ?? null;
   const issues = health?.stores.filter((s) => s.status !== "ok").length ?? 0;
 
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0");
+    } catch {
+      // storage unavailable — non-fatal
+    }
+  }, [collapsed]);
+
   return (
     <div className="flex min-h-screen">
       {/* Sidebar — same paper hue as canvas, separated only by a soft border */}
-      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-paper px-3 py-5">
-        <div className="px-3 pb-6">
-          <div className="font-display text-brand font-700 tracking-tight text-ink">
-            loja<span className="text-brand">·</span>scrapper
-          </div>
-          <div className="mt-0.5 text-meta text-ink-3">preços de supermercado</div>
+      <aside
+        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-line bg-paper py-5 transition-[width] duration-200 ${
+          collapsed ? "w-16 px-2" : "w-60 px-3"
+        }`}
+      >
+        <div
+          className={`flex pb-6 ${
+            collapsed ? "flex-col items-center gap-2 px-0" : "items-center justify-between px-3"
+          }`}
+        >
+          {collapsed ? (
+            <LogoMark className="h-8 w-8" />
+          ) : (
+            <LogoLockup className="h-9 w-auto" />
+          )}
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            title={collapsed ? "Expandir menu" : "Colapsar menu"}
+            aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
+            aria-expanded={!collapsed}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-tag)] text-ink-3 transition-colors hover:bg-panel hover:text-ink"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            ) : (
+              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            )}
+          </button>
         </div>
 
         <nav className="flex flex-col gap-0.5">
@@ -33,39 +88,55 @@ export default function App() {
             <NavLink
               key={n.to}
               to={n.to}
+              title={collapsed ? n.label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[var(--radius-tag)] px-3 py-2 text-field font-500 transition-colors ${
+                `flex items-center gap-3 rounded-[var(--radius-tag)] py-2 text-field font-500 transition-colors ${
+                  collapsed ? "justify-center px-0" : "px-3"
+                } ${
                   isActive
                     ? "bg-panel-2 text-ink shadow-[inset_0_0_0_1px_var(--color-line)]"
                     : "text-ink-2 hover:bg-panel hover:text-ink"
                 }`
               }
             >
-              <span className="w-4 text-center text-ink-3">{n.glyph}</span>
-              {n.label}
+              <n.Icon className="h-[18px] w-[18px] shrink-0 text-ink-3" strokeWidth={1.75} />
+              {!collapsed && n.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-1.5 px-3 pt-6">
+        <div
+          className={`mt-auto flex flex-col gap-1.5 pt-6 ${collapsed ? "items-center px-0" : "px-3"}`}
+        >
           {health &&
             (issues > 0 ? (
               <NavLink
                 to="/processos"
+                title={collapsed ? `${issues} loja(s) desatualizada(s)` : undefined}
                 className="flex items-center gap-1.5 text-meta font-600 text-up hover:underline"
               >
-                <span>⚠</span>
-                {issues} loja{issues > 1 ? "s" : ""} desatualizada{issues > 1 ? "s" : ""}
+                <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                {!collapsed && (
+                  <>
+                    {issues} loja{issues > 1 ? "s" : ""} desatualizada{issues > 1 ? "s" : ""}
+                  </>
+                )}
               </NavLink>
             ) : (
-              <div className="flex items-center gap-1.5 text-meta text-ink-4">
-                <span className="text-brand">✓</span> dados atualizados
+              <div
+                className="flex items-center gap-1.5 text-meta text-ink-4"
+                title={collapsed ? "dados atualizados" : undefined}
+              >
+                <Check className="h-3.5 w-3.5 shrink-0 text-brand" strokeWidth={2.25} />
+                {!collapsed && "dados atualizados"}
               </div>
             ))}
-          <div className="text-meta text-ink-4">
-            {total != null ? `${total.toLocaleString("pt-PT")} produtos` : "—"}
-            {stats ? ` · ${stats.dbSizeMB} MB` : ""}
-          </div>
+          {!collapsed && (
+            <div className="text-meta text-ink-4">
+              {total != null ? `${total.toLocaleString("pt-PT")} produtos` : "—"}
+              {stats ? ` · ${stats.dbSizeMB} MB` : ""}
+            </div>
+          )}
         </div>
       </aside>
 
