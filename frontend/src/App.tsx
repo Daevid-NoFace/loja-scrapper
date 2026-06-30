@@ -65,7 +65,7 @@ export default function App() {
           {collapsed ? (
             <LogoMark className="h-8 w-8" />
           ) : (
-            <LogoLockup className="h-9 w-auto" />
+            <LogoLockup className="h-12 w-auto" />
           )}
           <button
             type="button"
