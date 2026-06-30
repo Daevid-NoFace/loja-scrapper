@@ -1,17 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { streamChat, type ToolEvent } from "../api/chatStream";
+import { useEffect, useRef } from "react";
+import { useAssistantChat, type Msg } from "../api/assistantChat";
 import { useAssistantSettings } from "../api/hooks";
 import { Button, Input, PageHeader, Panel } from "../components/ui";
-import type { ChatMessage } from "../types";
-
-interface Msg {
-  role: "user" | "assistant";
-  content: string;
-  reasoning?: string;
-  tools?: ToolEvent[];
-  error?: string;
-  truncated?: boolean;
-}
 
 const EXAMPLES = [
   "Qual o azeite mais barato?",
@@ -21,66 +11,28 @@ const EXAMPLES = [
 
 export default function Assistente() {
   const { data: settings } = useAssistantSettings();
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [input, setInput] = useState("");
-  const [streaming, setStreaming] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const { messages, input, setInput, streaming, send, stop, clear } = useAssistantChat();
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const send = (text: string) => {
-    const q = text.trim();
-    if (!q || streaming) return;
-
-    const history: ChatMessage[] = [
-      ...messages.filter((m) => !m.error).map((m) => ({ role: m.role, content: m.content })),
-      { role: "user", content: q },
-    ];
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: q },
-      { role: "assistant", content: "", tools: [] },
-    ]);
-    setInput("");
-    setStreaming(true);
-
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-
-    const patchLast = (fn: (m: Msg) => Msg) =>
-      setMessages((prev) => {
-        const next = [...prev];
-        next[next.length - 1] = fn(next[next.length - 1]);
-        return next;
-      });
-
-    streamChat(
-      history,
-      {
-        onToken: (t) => patchLast((m) => ({ ...m, content: m.content + t })),
-        onReasoning: (t) => patchLast((m) => ({ ...m, reasoning: (m.reasoning ?? "") + t })),
-        onTool: (t) => patchLast((m) => ({ ...m, tools: [...(m.tools ?? []), t] })),
-        onError: (msg) => patchLast((m) => ({ ...m, error: msg })),
-        onDone: (d) => patchLast((m) => ({ ...m, truncated: d.truncated })),
-      },
-      ctrl.signal,
-    ).finally(() => {
-      setStreaming(false);
-      abortRef.current = null;
-    });
-  };
-
   const unconfigured = settings && !settings.configured;
 
   return (
     <div>
-      <PageHeader
-        title="Assistente IA"
-        hint="Perguntas sobre preços; o modelo consulta o catálogo em tempo real."
-      />
+      <div className="flex items-start justify-between gap-4">
+        <PageHeader
+          title="Assistente IA"
+          hint="Perguntas sobre preços; o modelo consulta o catálogo em tempo real."
+        />
+        {messages.length > 0 && (
+          <Button variant="ghost" onClick={clear} disabled={streaming}>
+            Limpar
+          </Button>
+        )}
+      </div>
 
       {unconfigured && (
         <Panel className="mb-5">
@@ -133,7 +85,7 @@ export default function Assistente() {
           disabled={streaming}
         />
         {streaming ? (
-          <Button variant="danger" onClick={() => abortRef.current?.abort()}>
+          <Button variant="danger" onClick={stop}>
             Parar
           </Button>
         ) : (
