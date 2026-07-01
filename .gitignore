@@ -10,3 +10,4 @@ src/loja_scrapper/web/static/
 
 # Agents
 .agents/
+.claude/
