@@ -7,3 +7,6 @@ __pycache__/
 # Frontend
 node_modules/
 src/loja_scrapper/web/static/
+
+# Agents
+.agents/
