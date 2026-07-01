@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, Download } from "lucide-react";
 import {
   useAssistantSettings,
   useConfig,
@@ -10,10 +11,13 @@ import {
   useStats,
   useTestAssistant,
 } from "../api/hooks";
-import { Button, Input, PageHeader, Panel } from "../components/ui";
+import { Button, ButtonLink, Input, PageHeader, Panel } from "../components/ui";
+import { num } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import { storeColor, storeLabel } from "../lib/stores";
 
 export default function Ajustes() {
+  const { d } = useI18n();
   const { data: config } = useConfig();
   const { data: stats } = useStats();
   const putCats = usePutCategories();
@@ -22,13 +26,10 @@ export default function Ajustes() {
 
   return (
     <div>
-      <PageHeader
-        title="Ajustes e Manutenção"
-        hint="Categorias por loja, horário do scrape diário e limpeza da base de dados."
-      />
+      <PageHeader title={d.ajTitle} hint={d.ajHint} />
 
       {/* Categories */}
-      <Panel title="Categorias por loja" hint="Desmarcar = fora do próximo scrape." className="mb-5">
+      <Panel title={d.ajCatsTitle} hint={d.ajCatsHint} className="mb-5">
         <ul>
           {(config?.stores ?? []).map((store) => {
             const cat = config!.categories[store];
@@ -42,14 +43,18 @@ export default function Ajustes() {
               >
                 <button
                   onClick={() => setOpen(open === store ? null : store)}
-                  className="flex w-full items-center justify-between px-5 py-3.5 text-left hover:bg-inset/50"
+                  className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors duration-200 ease-out-expo hover:bg-inset/50"
                 >
                   <span className="text-field font-600 text-ink">{storeLabel(store)}</span>
-                  <span className="text-body text-ink-3">
+                  <span className="inline-flex items-center gap-2 text-body text-ink-3">
                     {cat.available.length === 0
-                      ? "sem categorias ainda"
-                      : `${nActive}/${cat.available.length} ativas`}
-                    <span className="ml-2 text-ink-4">{open === store ? "▲" : "▼"}</span>
+                      ? d.ajNoCats
+                      : d.ajActive(nActive, cat.available.length)}
+                    {open === store ? (
+                      <ChevronUp className="h-3.5 w-3.5 text-ink-4" strokeWidth={2.25} />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 text-ink-4" strokeWidth={2.25} />
+                    )}
                   </span>
                 </button>
                 {open === store && cat.available.length > 0 && (
@@ -59,7 +64,7 @@ export default function Ajustes() {
                       return (
                         <label
                           key={c}
-                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-meta ${
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-meta transition-colors duration-200 ease-out-expo hover:border-line-3 ${
                             on ? "border-line-2 text-ink-2" : "border-line text-ink-4 line-through"
                           }`}
                         >
@@ -100,14 +105,14 @@ export default function Ajustes() {
       <AssistantCard />
 
       {/* Stats */}
-      <Panel title="Estado geral" className="mt-5">
+      <Panel title={d.ajStateTitle} className="mt-5">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-line-2 text-left text-meta uppercase tracking-wider text-ink-3">
-              <th className="px-5 py-2.5">Loja</th>
-              <th className="px-3 py-2.5 text-right">Produtos</th>
-              <th className="px-3 py-2.5 text-right">Em promo</th>
-              <th className="px-5 py-2.5 text-right">Atualizado</th>
+              <th className="px-5 py-2.5">{d.tblStore}</th>
+              <th className="px-3 py-2.5 text-right">{d.procColProducts}</th>
+              <th className="px-3 py-2.5 text-right">{d.ajColPromo}</th>
+              <th className="px-5 py-2.5 text-right">{d.ajColUpdated}</th>
             </tr>
           </thead>
           <tbody>
@@ -119,12 +124,12 @@ export default function Ajustes() {
               >
                 <td className="px-5 py-2.5 text-body text-ink-2">{storeLabel(s.store)}</td>
                 <td className="px-3 py-2.5 text-right font-mono text-body text-ink">
-                  {s.produtos.toLocaleString("pt-PT")}
+                  {num(s.produtos)}
                 </td>
                 <td className="px-3 py-2.5 text-right font-mono text-body text-promo-ink">
-                  {(s.em_promo ?? 0).toLocaleString("pt-PT")}
+                  {num(s.em_promo ?? 0)}
                 </td>
-                <td className="px-5 py-2.5 text-right text-meta text-ink-3">
+                <td className="px-5 py-2.5 text-right font-mono text-meta text-ink-3">
                   {s.atualizado?.replace("T", " ").replace("Z", "") ?? "—"}
                 </td>
               </tr>
@@ -140,6 +145,7 @@ export default function Ajustes() {
 }
 
 function AssistantCard() {
+  const { d } = useI18n();
   const { data } = useAssistantSettings();
   const save = usePutAssistantSettings();
   const del = useDeleteAssistantKey();
@@ -172,15 +178,11 @@ function AssistantCard() {
   };
 
   return (
-    <Panel
-      title="Assistente IA"
-      hint="Perguntas sobre preços em linguagem natural. Compatível com OpenAI, OpenRouter ou modelos locais (Ollama, LM Studio)."
-      className="mt-5"
-    >
+    <Panel title={d.ajAiTitle} hint={d.ajAiHint} className="mt-5">
       <div className="flex flex-col gap-4 px-5 py-4">
         <div className="grid gap-4 md:grid-cols-3">
           <label className="block">
-            <span className="mb-1 block text-meta text-ink-3">Fornecedor</span>
+            <span className="mb-1 block text-meta text-ink-3">{d.ajProvider}</span>
             <Input
               placeholder="OpenAI, Ollama…"
               value={label}
@@ -199,7 +201,7 @@ function AssistantCard() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <label className="block">
-            <span className="mb-1 block text-meta text-ink-3">Modelo</span>
+            <span className="mb-1 block text-meta text-ink-3">{d.ajModel}</span>
             <Input
               placeholder="gpt-4o-mini"
               value={model}
@@ -209,19 +211,17 @@ function AssistantCard() {
           </label>
           <label className="block md:col-span-2">
             <span className="mb-1 block text-meta text-ink-3">
-              Chave API
+              {d.ajApiKey}
               {data?.has_key && (
-                <span className="ml-1 font-mono text-ink-4">· guardada {data.key_masked}</span>
+                <span className="ml-1 font-mono text-ink-4">
+                  · {d.ajKeySaved} {data.key_masked}
+                </span>
               )}
             </span>
             <Input
               type="password"
               autoComplete="off"
-              placeholder={
-                data?.has_key
-                  ? "•••• (vazio mantém a atual)"
-                  : "sk-…  (vazio para modelos locais)"
-              }
+              placeholder={data?.has_key ? d.ajKeyPlaceholderHas : d.ajKeyPlaceholderNone}
               value={key}
               onChange={(e) => setKey(e.target.value)}
               className="font-mono"
@@ -230,31 +230,31 @@ function AssistantCard() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" disabled={save.isPending} onClick={onSave}>
-            Guardar
+            {d.ajSave}
           </Button>
           <Button disabled={test.isPending || !data?.configured} onClick={() => test.mutate()}>
-            {test.isPending ? "A testar…" : "Testar ligação"}
+            {test.isPending ? d.ajTesting : d.ajTest}
           </Button>
           {data?.has_key && (
             <Button variant="danger" disabled={del.isPending} onClick={() => del.mutate()}>
-              Remover chave
+              {d.ajRemoveKey}
             </Button>
           )}
           <span className="ml-auto text-meta">
             {data?.configured ? (
-              <span className="text-brand">Configurado</span>
+              <span className="text-brand">{d.ajConfigured}</span>
             ) : (
-              <span className="text-ink-4">Por configurar</span>
+              <span className="text-ink-4">{d.ajUnconfigured}</span>
             )}
           </span>
         </div>
         {save.isSuccess && !save.isPending && (
-          <p className="text-meta text-brand">Definições guardadas.</p>
+          <p className="text-meta text-brand">{d.ajSaved}</p>
         )}
         {save.error && <p className="text-meta text-up">{save.error.message}</p>}
         {test.data && (
           <p className={`text-meta ${test.data.ok ? "text-brand" : "text-up"}`}>
-            {test.data.ok ? "Ligação OK." : `Falhou: ${test.data.error}`}
+            {test.data.ok ? d.ajTestOk : d.ajTestFail(test.data.error ?? "")}
           </p>
         )}
       </div>
@@ -275,6 +275,7 @@ function ScheduleCard({
   pending: boolean;
   error?: string;
 }) {
+  const { d } = useI18n();
   const [hour, setHour] = useState(4);
   const [minute, setMinute] = useState(30);
   useEffect(() => {
@@ -285,10 +286,10 @@ function ScheduleCard({
   }, [initial]);
 
   return (
-    <Panel title="Horário do scrape diário" hint="Reagenda o serviço launchd.">
+    <Panel title={d.ajSchedTitle} hint={d.ajSchedHint}>
       <div className="flex items-end gap-3 px-5 py-4">
         <label className="flex-1">
-          <span className="mb-1 block text-meta text-ink-3">Hora</span>
+          <span className="mb-1 block text-meta text-ink-3">{d.ajHour}</span>
           <Input
             type="number"
             min={0}
@@ -298,7 +299,7 @@ function ScheduleCard({
           />
         </label>
         <label className="flex-1">
-          <span className="mb-1 block text-meta text-ink-3">Minuto</span>
+          <span className="mb-1 block text-meta text-ink-3">{d.ajMinute}</span>
           <Input
             type="number"
             min={0}
@@ -308,33 +309,34 @@ function ScheduleCard({
           />
         </label>
         <Button variant="primary" disabled={pending} onClick={() => onApply(hour, minute)}>
-          Aplicar
+          {d.ajApply}
         </Button>
       </div>
-      {applied && <p className="px-5 pb-3 text-body text-brand">Scrape agora às {applied}</p>}
+      {applied && <p className="px-5 pb-3 text-body text-brand">{d.ajSchedApplied(applied)}</p>}
       {error && <p className="px-5 pb-3 text-body text-up">{error}</p>}
     </Panel>
   );
 }
 
 function MaintenanceCard() {
+  const { d } = useI18n();
   const clear = useMaintenance("clear-history");
   const purge = useMaintenance("purge-inactive");
   const vacuum = useMaintenance("vacuum");
   const [days, setDays] = useState(60);
 
   return (
-    <Panel title="Manutenção da base de dados">
+    <Panel title={d.ajMaintTitle}>
       <div className="flex flex-col gap-3 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-body text-ink-2">Limpar execuções com erro</span>
+          <span className="text-body text-ink-2">{d.ajClearRuns}</span>
           <Button onClick={() => clear.mutate(undefined)} disabled={clear.isPending}>
-            Limpar
+            {d.ajClear}
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-body text-ink-2">
-            Purgar inativos &gt;
+            {d.ajPurgePre}
             <input
               type="number"
               min={7}
@@ -343,32 +345,30 @@ function MaintenanceCard() {
               onChange={(e) => setDays(Number(e.target.value))}
               className="w-16 rounded border border-line-2 bg-inset px-2 py-1 text-center font-mono text-body"
             />
-            dias
+            {d.ajPurgePost}
           </span>
           <Button onClick={() => purge.mutate({ days })} disabled={purge.isPending}>
-            Purgar
+            {d.ajPurge}
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-body text-ink-2">Compactar base (VACUUM)</span>
+          <span className="text-body text-ink-2">{d.ajVacuum}</span>
           <Button onClick={() => vacuum.mutate(undefined)} disabled={vacuum.isPending}>
             VACUUM
           </Button>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-body text-ink-2">Exportar produtos ativos</span>
-          <a
-            href="/api/export/products.csv"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-tag)] border border-line-2 px-3.5 py-2 text-body font-600 text-ink hover:bg-inset"
-          >
-            CSV ↓
-          </a>
+          <span className="text-body text-ink-2">{d.ajExport}</span>
+          <ButtonLink href="/api/export/products.csv">
+            <Download className="h-3.5 w-3.5" strokeWidth={2.25} />
+            CSV
+          </ButtonLink>
         </div>
         {Boolean(clear.data || purge.data || vacuum.data) && (
           <p className="text-meta text-brand">
-            {clear.data ? `${(clear.data as { deleted: number }).deleted} execuções removidas. ` : ""}
-            {purge.data ? `${(purge.data as { removed: number }).removed} produtos purgados. ` : ""}
-            {vacuum.data ? "Base compactada." : ""}
+            {clear.data ? d.ajRunsRemoved((clear.data as { deleted: number }).deleted) : ""}
+            {purge.data ? d.ajPurged((purge.data as { removed: number }).removed) : ""}
+            {vacuum.data ? d.ajVacuumed : ""}
           </p>
         )}
         {(clear.error || purge.error || vacuum.error) && (

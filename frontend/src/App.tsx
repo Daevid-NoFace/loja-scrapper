@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowLeftRight,
   Bell,
@@ -15,20 +15,24 @@ import {
 } from "lucide-react";
 import { LogoLockup, LogoMark } from "./components/Logo";
 import { useHealth, useStats } from "./api/hooks";
+import { LANGS, useI18n, type Dict } from "./lib/i18n";
+import { num } from "./lib/format";
 
 const SIDEBAR_KEY = "sidebar.collapsed";
 
-const NAV = [
-  { to: "/processos", label: "Processos", Icon: Radio },
-  { to: "/catalogo", label: "Catálogo", Icon: LayoutGrid },
-  { to: "/comparador", label: "Comparador", Icon: ArrowLeftRight },
-  { to: "/historico", label: "Histórico", Icon: LineChart },
-  { to: "/alertas", label: "Alertas", Icon: Bell },
-  { to: "/assistente", label: "Assistente", Icon: Sparkles },
-  { to: "/ajustes", label: "Ajustes", Icon: Settings },
+const NAV: { to: string; label: keyof Dict; Icon: typeof Radio }[] = [
+  { to: "/processos", label: "navProcessos", Icon: Radio },
+  { to: "/catalogo", label: "navCatalogo", Icon: LayoutGrid },
+  { to: "/comparador", label: "navComparador", Icon: ArrowLeftRight },
+  { to: "/historico", label: "navHistorico", Icon: LineChart },
+  { to: "/alertas", label: "navAlertas", Icon: Bell },
+  { to: "/assistente", label: "navAssistente", Icon: Sparkles },
+  { to: "/ajustes", label: "navAjustes", Icon: Settings },
 ];
 
 export default function App() {
+  const { pathname } = useLocation();
+  const { lang, setLang, d } = useI18n();
   const { data: stats } = useStats();
   const { data: health } = useHealth();
   const total = stats?.perStore.reduce((n, s) => n + s.produtos, 0) ?? null;
@@ -70,8 +74,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            title={collapsed ? "Expandir menu" : "Colapsar menu"}
-            aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
+            title={collapsed ? d.expandMenu : d.collapseMenu}
+            aria-label={collapsed ? d.expandMenu : d.collapseMenu}
             aria-expanded={!collapsed}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-tag)] text-ink-3 transition-colors hover:bg-panel hover:text-ink"
           >
@@ -84,13 +88,14 @@ export default function App() {
         </div>
 
         <nav className="flex flex-col gap-0.5">
-          {NAV.map((n) => (
+          {NAV.map((n, i) => (
             <NavLink
               key={n.to}
               to={n.to}
-              title={collapsed ? n.label : undefined}
+              title={collapsed ? (d[n.label] as string) : undefined}
+              style={{ ["--reveal-delay" as string]: `${i * 40}ms` }}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[var(--radius-tag)] py-2 text-field font-500 transition-colors ${
+                `reveal flex items-center gap-3 rounded-[var(--radius-tag)] py-2 text-field font-500 transition-colors duration-200 ease-out-expo ${
                   collapsed ? "justify-center px-0" : "px-3"
                 } ${
                   isActive
@@ -99,8 +104,17 @@ export default function App() {
                 }`
               }
             >
-              <n.Icon className="h-[18px] w-[18px] shrink-0 text-ink-3" strokeWidth={1.75} />
-              {!collapsed && n.label}
+              {({ isActive }) => (
+                <>
+                  <n.Icon
+                    className={`h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${
+                      isActive ? "text-brand" : "text-ink-3"
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  {!collapsed && (d[n.label] as string)}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -112,37 +126,55 @@ export default function App() {
             (issues > 0 ? (
               <NavLink
                 to="/processos"
-                title={collapsed ? `${issues} loja(s) desatualizada(s)` : undefined}
+                title={collapsed ? d.storesStale(issues) : undefined}
                 className="flex items-center gap-1.5 text-meta font-600 text-up hover:underline"
               >
                 <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                {!collapsed && (
-                  <>
-                    {issues} loja{issues > 1 ? "s" : ""} desatualizada{issues > 1 ? "s" : ""}
-                  </>
-                )}
+                {!collapsed && d.storesStale(issues)}
               </NavLink>
             ) : (
               <div
                 className="flex items-center gap-1.5 text-meta text-ink-4"
-                title={collapsed ? "dados atualizados" : undefined}
+                title={collapsed ? d.dataFresh : undefined}
               >
                 <Check className="h-3.5 w-3.5 shrink-0 text-brand" strokeWidth={2.25} />
-                {!collapsed && "dados atualizados"}
+                {!collapsed && d.dataFresh}
               </div>
             ))}
           {!collapsed && (
             <div className="text-meta text-ink-4">
-              {total != null ? `${total.toLocaleString("pt-PT")} produtos` : "—"}
+              {total != null ? `${num(total)} ${d.productsWord}` : "—"}
               {stats ? ` · ${stats.dbSizeMB} MB` : ""}
             </div>
           )}
+
+          {/* Language switcher — quiet mono toggles, like a receipt footer */}
+          <div
+            className={`flex items-center gap-1 pt-2 font-mono text-label uppercase ${
+              collapsed ? "flex-col" : ""
+            }`}
+          >
+            {LANGS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => setLang(l)}
+                className={`rounded px-1.5 py-0.5 transition-colors duration-200 ease-out-expo ${
+                  lang === l
+                    ? "bg-inset font-600 text-ink"
+                    : "text-ink-4 hover:text-ink-2"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
         </div>
       </aside>
 
-      {/* Content */}
+      {/* Content — remounts per route so each page rises onto the paper */}
       <main className="min-w-0 flex-1 px-8 py-7">
-        <div className="mx-auto max-w-6xl">
+        <div key={pathname} className="page-enter mx-auto max-w-6xl">
           <Outlet />
         </div>
       </main>

@@ -30,26 +30,37 @@ MAX_ROUNDS = 8
 MAX_TOKENS = 2048
 MAX_HISTORY = 24  # trailing messages kept from the client
 
-SYSTEM_PROMPT = (
-    "És o assistente de um comparador de preços de supermercados que servem Vila "
-    "Nova de Famalicão (Portugal): Continente, Auchan e Pingo Doce. Responde em "
-    "português, de forma concisa.\n"
-    "- Os nomes dos produtos estão em português: traduz os termos da pergunta "
-    "(ex. 'aceite de oliva'/'olive oil' -> 'azeite').\n"
-    "- Usa SEMPRE as ferramentas para obter preços reais; nunca inventes valores "
-    "nem ids de produto.\n"
-    "- Para comparar entre lojas, compara o unit_price (€/kg ou €/L), não o preço "
-    "absoluto.\n"
-    "- Repara no campo last_seen / em db_stats: se os dados de uma loja estiverem "
-    "desatualizados (vários dias), avisa o utilizador de que podem estar velhos."
-)
+# Reply language follows the dashboard's language setting (pt default).
+_REPLY_LANG = {
+    "pt": "Responde em português de Portugal, de forma concisa.",
+    "es": "Responde en español, de forma concisa.",
+    "en": "Reply in English, concisely.",
+}
+
+
+def system_prompt(lang: str = "pt") -> str:
+    reply = _REPLY_LANG.get(lang, _REPLY_LANG["pt"])
+    return (
+        "És o assistente de um comparador de preços de supermercados que servem Vila "
+        f"Nova de Famalicão (Portugal): Continente, Auchan e Pingo Doce. {reply}\n"
+        "- Os nomes dos produtos estão em português: traduz os termos da pergunta "
+        "(ex. 'aceite de oliva'/'olive oil' -> 'azeite').\n"
+        "- Usa SEMPRE as ferramentas para obter preços reais; nunca inventes valores "
+        "nem ids de produto.\n"
+        "- Para comparar entre lojas, compara o unit_price (€/kg ou €/L), não o preço "
+        "absoluto.\n"
+        "- Repara no campo last_seen / em db_stats: se os dados de uma loja estiverem "
+        "desatualizados (vários dias), avisa o utilizador de que podem estar velhos."
+    )
 
 
 def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def run_chat(history: list[dict], conn: sqlite3.Connection) -> Iterator[str]:
+def run_chat(
+    history: list[dict], conn: sqlite3.Connection, lang: str = "pt"
+) -> Iterator[str]:
     """Drive the model↔tool loop, yielding SSE frames. Never raises."""
     try:
         client, model = make_client()
@@ -60,7 +71,8 @@ def run_chat(history: list[dict], conn: sqlite3.Connection) -> Iterator[str]:
     # Ground every turn in real freshness so the assistant can't confidently
     # answer off a silently-stale store (data-trust).
     note = health.freshness_note(conn)
-    system = f"{SYSTEM_PROMPT}\n\n{note}" if note else SYSTEM_PROMPT
+    base = system_prompt(lang)
+    system = f"{base}\n\n{note}" if note else base
     messages: list[dict] = [{"role": "system", "content": system}]
     messages += history[-MAX_HISTORY:]
 

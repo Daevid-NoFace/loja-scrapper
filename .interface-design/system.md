@@ -27,6 +27,9 @@ the canvas hue, separated only by a border.
 - Semantic: `--color-promo #f4b500` (+ `--color-promo-ink #6b4e00`), `--color-down`/`--color-up`, `--color-brand` (= produce green)
 - Type: `--font-display` Space Grotesk, `--font-sans` Hanken Grotesk, `--font-mono` Spline Sans Mono (tabular)
 - Radius: `--radius-tag .5rem`, `--radius-card .875rem`
+- Motion: `--ease-out-expo` cubic-bezier(0.16,1,0.3,1), `--ease-in-out-expo`
+  cubic-bezier(0.87,0,0.13,1) — Tailwind emits `ease-out-expo` etc. Browser
+  defaults (`ease`, `linear`) are banned on new transitions/animations.
 
 ## Spacing
 
@@ -53,7 +56,7 @@ the steps are small and tight.
 | `text-field` | 14px | inputs, body copy |
 | `text-title` | 15px | panel / section titles |
 | `text-brand` | 17px | wordmark |
-| `text-h1` | 24px | page headings |
+| `text-h1` | 30px | page headings, etiqueta price |
 | `text-metric` | 26px | hero metric numbers (`MetricTag`) |
 
 ## Signature components (reuse, don't reinvent)
@@ -66,10 +69,49 @@ the steps are small and tight.
   you read "which store" without reading the label.
 - **`MetricTag`**: a punched metric (mono value + tracked label + store-spine accent),
   not an icon-left number box.
-- **`Panel` / `Button` / `Input`** primitives in `components/ui.tsx`.
+- **`Panel` / `Button` / `ButtonLink` / `Input`** primitives in `components/ui.tsx`.
+  `ButtonLink` = anchor dressed as default Button (downloads, external links) —
+  never restyle an `<a>` by hand.
 - Store identity helpers: `lib/stores.ts` (`storeLabel`, `storeColor`).
 
+## Motion & micro-detail
+
+- **Reveal choreography** (`tokens.css`): `.reveal` rises an element onto the
+  paper (0.55s expo-out), staggered via inline `--reveal-delay` (steps of
+  40–80ms); `.page-enter` wraps each route (`App.tsx` keys the content div by
+  pathname). PageHeader title/hint and sidebar nav items stagger on mount.
+- **Etiqueta is the signature moment**: hangs at −0.5° (pivot = punch hole),
+  drops in with `tag-drop`, straightens on hover. Don't add competing entrances
+  next to it.
+- All animation is decorative-only and disabled under
+  `prefers-reduced-motion: reduce`.
+- Branded `::selection` (promo yellow on promo-ink); global `:focus-visible` =
+  2px brand outline. Buttons/chips press down (`active:scale`), inputs lift to
+  `panel-2` on focus.
+- Keep motion quiet: this is a dense data tool — no parallax, no scroll
+  hijacking, nothing longer than ~0.6s.
+
+## Recurring patterns
+
+- **Empty state**: centered ghost price `€ —,——` (mono, `text-ink-4`) + one
+  `text-field text-ink-3` line + one `text-meta text-ink-4` helper line. Same
+  shape everywhere (Catálogo, Comparador, Histórico, Alertas).
+- **Status pills**: rounded-full, `text-meta font-600`, tinted bg at /12–/20 —
+  labels always in Portuguese (`concluído`, `em curso`, `erro`, `abortado`).
+- **Icons**: lucide-react only, `strokeWidth` 1.75–2.5 by size. No unicode
+  glyph buttons (▶ ⏹ ◉ banned); sort indicators are lucide chevrons.
+- **Charts** (Recharts): grid `--color-line` horizontal-only, axes `--color-ink-4`
+  11px, tooltip on `--color-panel-2` + `--color-line-2` border, line entrance
+  ≤600ms — never the 1500ms default.
+
 ## Consistency checks
+
+- **i18n**: every user-facing string comes from the typed dictionary in
+  `frontend/src/lib/i18n.tsx` (`useI18n().d`) — never hardcode UI text in a
+  component. Languages: pt (default) / es / en; switcher lives in the sidebar
+  footer. Numbers/dates go through `lib/format.ts` (`num`, `eur`, `timeAgo`),
+  which follow the active language. The assistant's reply language is sent as
+  `lang` on `/api/assistant/chat`.
 
 - Colours only from the tokens above; no raw hex in components.
 - One depth strategy: surface shifts + soft borders. No drop shadows.

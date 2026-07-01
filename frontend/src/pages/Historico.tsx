@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { useHistSearch, useHistSeries } from "../api/hooks";
 import { Chip, Input, PageHeader, Panel } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 import { storeColor } from "../lib/stores";
 import type { HistHit } from "../types";
 
@@ -22,6 +23,7 @@ const LINE_COLORS = [
 ];
 
 export default function Historico() {
+  const { d } = useI18n();
   const [q, setQ] = useState("");
   const [picks, setPicks] = useState<HistHit[]>([]);
   const { data: hits = [] } = useHistSearch(q);
@@ -52,17 +54,14 @@ export default function Historico() {
 
   return (
     <div>
-      <PageHeader
-        title="Evolução de Preços"
-        hint="Acompanhe variações ao longo do tempo. Uma linha só muda quando o preço muda."
-      />
+      <PageHeader title={d.histTitle} hint={d.histHint} />
 
       <Panel className="mb-5 px-5 py-4">
         <Input
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="azeite"
+          placeholder={d.histPlaceholder}
         />
         {hits.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -82,17 +81,19 @@ export default function Historico() {
             })}
           </div>
         )}
-        {picks.length >= 5 && (
-          <p className="mt-2 text-meta text-ink-3">Máximo de 5 produtos.</p>
-        )}
+        {picks.length >= 5 && <p className="mt-2 text-meta text-ink-3">{d.histMax}</p>}
       </Panel>
 
-      <Panel title="Gráfico" hint="€ ao longo do tempo (preço com promoção quando ativa).">
+      <Panel title={d.histChartTitle} hint={d.histChartHint}>
         <div className="px-3 py-4">
           {chart.length === 0 ? (
-            <p className="py-16 text-center text-field text-ink-3">
-              Selecione produtos para ver o histórico.
-            </p>
+            <div className="flex flex-col items-center gap-1.5 py-16 text-center">
+              <span className="font-mono text-metric font-600 text-ink-4" aria-hidden>
+                € —,——
+              </span>
+              <p className="text-field text-ink-3">{d.histEmptyMain}</p>
+              <p className="text-meta text-ink-4">{d.histEmptyHelp}</p>
+            </div>
           ) : (
             <ResponsiveContainer width="100%" height={360}>
               <LineChart data={chart} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
@@ -126,6 +127,8 @@ export default function Historico() {
                     strokeWidth={2}
                     dot={false}
                     connectNulls
+                    animationDuration={550}
+                    animationEasing="ease-out"
                   />
                 ))}
               </LineChart>

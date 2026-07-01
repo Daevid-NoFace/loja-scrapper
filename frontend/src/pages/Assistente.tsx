@@ -1,15 +1,12 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { useAssistantChat, type Msg } from "../api/assistantChat";
 import { useAssistantSettings } from "../api/hooks";
-import { Button, Input, PageHeader, Panel } from "../components/ui";
-
-const EXAMPLES = [
-  "Qual o azeite mais barato?",
-  "Promoções de café esta semana",
-  "Compara o preço do arroz entre lojas",
-];
+import { Button, Chip, Input, PageHeader, Panel } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 
 export default function Assistente() {
+  const { d } = useI18n();
   const { data: settings } = useAssistantSettings();
   const { messages, input, setInput, streaming, send, stop, clear } = useAssistantChat();
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -23,13 +20,10 @@ export default function Assistente() {
   return (
     <div>
       <div className="flex items-start justify-between gap-4">
-        <PageHeader
-          title="Assistente IA"
-          hint="Perguntas sobre preços; o modelo consulta o catálogo em tempo real."
-        />
+        <PageHeader title={d.asTitle} hint={d.asHint} />
         {messages.length > 0 && (
           <Button variant="ghost" onClick={clear} disabled={streaming}>
-            Limpar
+            {d.asClear}
           </Button>
         )}
       </div>
@@ -37,8 +31,11 @@ export default function Assistente() {
       {unconfigured && (
         <Panel className="mb-5">
           <p className="px-5 py-4 text-body text-ink-2">
-            Nenhum modelo configurado. Define o fornecedor e a chave em{" "}
-            <span className="font-600 text-ink">Ajustes</span>.
+            {d.asUnconfigured}{" "}
+            <Link to="/ajustes" className="font-600 text-brand hover:underline">
+              {d.navAjustes}
+            </Link>
+            .
           </p>
         </Panel>
       )}
@@ -46,17 +43,23 @@ export default function Assistente() {
       <Panel className="mb-4">
         <div className="max-h-[58vh] min-h-[18rem] overflow-y-auto px-5 py-4">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-start gap-2 py-8">
-              <p className="text-body text-ink-3">Experimenta:</p>
-              {EXAMPLES.map((ex) => (
-                <button
-                  key={ex}
-                  onClick={() => send(ex)}
-                  className="text-left text-field text-brand hover:underline"
-                >
-                  {ex}
-                </button>
-              ))}
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <span className="font-mono text-metric font-600 text-ink-4" aria-hidden>
+                € ?
+              </span>
+              <p className="text-field text-ink-3">{d.asEmptyMain}</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {d.asExamples.map((ex, i) => (
+                  <Chip
+                    key={ex}
+                    onClick={() => send(ex)}
+                    className="reveal"
+                    style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}
+                  >
+                    {ex}
+                  </Chip>
+                ))}
+              </div>
             </div>
           ) : (
             <ul className="flex flex-col gap-4">
@@ -81,16 +84,16 @@ export default function Assistente() {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Pergunta sobre preços, promoções, comparações…"
+          placeholder={d.asPlaceholder}
           disabled={streaming}
         />
         {streaming ? (
           <Button variant="danger" onClick={stop}>
-            Parar
+            {d.asStop}
           </Button>
         ) : (
           <Button variant="primary" type="submit" disabled={!input.trim() || Boolean(unconfigured)}>
-            Enviar
+            {d.asSend}
           </Button>
         )}
       </form>
@@ -99,6 +102,7 @@ export default function Assistente() {
 }
 
 function Bubble({ m, streaming }: { m: Msg; streaming: boolean }) {
+  const { d } = useI18n();
   if (m.role === "user")
     return (
       <div className="max-w-[80%] rounded-[var(--radius-card)] border border-line-2 bg-panel-2 px-4 py-2.5 text-field text-ink">
@@ -114,7 +118,7 @@ function Bubble({ m, streaming }: { m: Msg; streaming: boolean }) {
       {showReasoning && (
         <details className="mb-2" open={!m.content}>
           <summary className="cursor-pointer select-none text-meta text-ink-4">
-            {m.content ? "raciocínio" : "a pensar…"}
+            {m.content ? d.asReasoning : d.asThinking}
           </summary>
           <div className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap border-l-2 border-line-2 pl-3 text-meta italic text-ink-4">
             {m.reasoning}
@@ -141,11 +145,9 @@ function Bubble({ m, streaming }: { m: Msg; streaming: boolean }) {
           {streaming && <span className="ml-0.5 animate-pulse text-ink-3">▍</span>}
         </div>
       )}
-      {thinking && <div className="text-body text-ink-3">A pensar…</div>}
+      {thinking && <div className="text-body text-ink-3">{d.asThinkingBig}</div>}
       {m.error && <div className="mt-1 text-body text-up">{m.error}</div>}
-      {m.truncated && (
-        <div className="mt-1 text-meta text-ink-4">(resposta truncada — limite de tokens)</div>
-      )}
+      {m.truncated && <div className="mt-1 text-meta text-ink-4">{d.asTruncated}</div>}
     </div>
   );
 }

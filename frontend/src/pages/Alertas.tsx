@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { useAddWatch, useDeleteWatch, useToggleWatch, useWatches } from "../api/hooks";
 import { Button, Input, PageHeader, Panel } from "../components/ui";
+import { getLang, LOCALE, useI18n } from "../lib/i18n";
 import { storeColor, storeLabel } from "../lib/stores";
 import type { Watch } from "../types";
 
 const fmt = (n: number | null | undefined) =>
-  n == null ? "—" : n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n == null
+    ? "—"
+    : n.toLocaleString(LOCALE[getLang()], {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
 
 export default function Alertas() {
+  const { d } = useI18n();
   const { data: watches } = useWatches();
   const add = useAddWatch();
   const [query, setQuery] = useState("");
@@ -31,12 +38,9 @@ export default function Alertas() {
 
   return (
     <div>
-      <PageHeader
-        title="Alertas de Preço"
-        hint="Vigia um produto; recebe notificação quando atinge o teu alvo ou um mínimo histórico."
-      />
+      <PageHeader title={d.alTitle} hint={d.alHint} />
 
-      <Panel title="Nova vigia" hint="O alvo é opcional — sem alvo, alerta em mínimos históricos." className="mb-5">
+      <Panel title={d.alNewTitle} hint={d.alNewHint} className="mb-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -45,7 +49,7 @@ export default function Alertas() {
           className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-end"
         >
           <label className="flex-[2]">
-            <span className="mb-1 block text-meta text-ink-3">Produto (em português)</span>
+            <span className="mb-1 block text-meta text-ink-3">{d.alQueryLabel}</span>
             <Input
               placeholder="azeite gallo virgem extra 1L"
               value={query}
@@ -53,7 +57,7 @@ export default function Alertas() {
             />
           </label>
           <label className="flex-1">
-            <span className="mb-1 block text-meta text-ink-3">Alvo €</span>
+            <span className="mb-1 block text-meta text-ink-3">{d.alTargetPrice}</span>
             <Input
               type="number"
               step="0.01"
@@ -65,7 +69,7 @@ export default function Alertas() {
             />
           </label>
           <label className="flex-1">
-            <span className="mb-1 block text-meta text-ink-3">Alvo €/un.</span>
+            <span className="mb-1 block text-meta text-ink-3">{d.alTargetUnit}</span>
             <Input
               type="number"
               step="0.01"
@@ -77,15 +81,21 @@ export default function Alertas() {
             />
           </label>
           <Button variant="primary" type="submit" disabled={!query.trim() || add.isPending}>
-            Vigiar
+            {d.alWatch}
           </Button>
         </form>
         {add.error && <p className="px-5 pb-3 text-meta text-up">{add.error.message}</p>}
       </Panel>
 
-      <Panel title="Vigias ativas">
+      <Panel title={d.alActiveTitle}>
         {watches && watches.length === 0 ? (
-          <p className="px-5 py-8 text-center text-body text-ink-3">Ainda sem vigias.</p>
+          <div className="flex flex-col items-center gap-1.5 px-5 py-12 text-center">
+            <span className="font-mono text-metric font-600 text-ink-4" aria-hidden>
+              € —,——
+            </span>
+            <p className="text-field text-ink-3">{d.alEmptyMain}</p>
+            <p className="text-meta text-ink-4">{d.alEmptyHelp}</p>
+          </div>
         ) : (
           <ul>
             {(watches ?? []).map((w) => (
@@ -99,15 +109,16 @@ export default function Alertas() {
 }
 
 function WatchRow({ w }: { w: Watch }) {
+  const { d } = useI18n();
   const toggle = useToggleWatch();
   const del = useDeleteWatch();
   const best = w.best;
   const bestPrice = best ? (best.promo_price ?? best.price) : null;
 
   const targets: string[] = [];
-  if (w.target_price != null) targets.push(`alvo ${fmt(w.target_price)}€`);
-  if (w.target_unit_price != null) targets.push(`alvo ${fmt(w.target_unit_price)}/un.`);
-  if (targets.length === 0) targets.push("mínimo histórico");
+  if (w.target_price != null) targets.push(d.alTarget(fmt(w.target_price)));
+  if (w.target_unit_price != null) targets.push(d.alTargetPerUnit(fmt(w.target_unit_price)));
+  if (targets.length === 0) targets.push(d.alHistoricMin);
 
   return (
     <li
@@ -121,10 +132,10 @@ function WatchRow({ w }: { w: Watch }) {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button onClick={() => toggle.mutate({ id: w.id, active: !w.active })}>
-            {w.active ? "Pausar" : "Retomar"}
+            {w.active ? d.alPause : d.alResume}
           </Button>
           <Button variant="danger" onClick={() => del.mutate(w.id)}>
-            Remover
+            {d.alRemove}
           </Button>
         </div>
       </div>
@@ -150,7 +161,7 @@ function WatchRow({ w }: { w: Watch }) {
           </div>
         </div>
       ) : (
-        <div className="mt-2 text-meta text-ink-4">Sem produtos correspondentes no catálogo.</div>
+        <div className="mt-2 text-meta text-ink-4">{d.alNoMatch}</div>
       )}
     </li>
   );

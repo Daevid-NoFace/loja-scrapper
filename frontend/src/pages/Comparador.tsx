@@ -3,19 +3,18 @@ import { useComparador } from "../api/hooks";
 import { Etiqueta } from "../components/Etiqueta";
 import { Input, PageHeader, Panel, Thumb } from "../components/ui";
 import { eur, perUnit } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import { storeColor, storeLabel } from "../lib/stores";
 
 export default function Comparador() {
+  const { d } = useI18n();
   const [raw, setRaw] = useState("");
   const [q, setQ] = useState("");
   const { data, isFetching } = useComparador(q);
 
   return (
     <div>
-      <PageHeader
-        title="Comparador entre Lojas"
-        hint="Compare preços. A melhor opção por €/kg ou €/L aparece em destaque."
-      />
+      <PageHeader title={d.cmpTitle} hint={d.cmpHint} />
 
       <Panel className="mb-5 px-5 py-4">
         <form
@@ -28,32 +27,40 @@ export default function Comparador() {
             autoFocus
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
-            placeholder="leite uht meio gordo 1l"
+            placeholder={d.cmpPlaceholder}
           />
         </form>
         {data?.query_used && (
           <p className="mt-2 text-meta text-ink-3">
-            a comparar por <span className="font-mono text-ink-2">{data.query_used}</span>
+            {d.cmpQueryUsed} <span className="font-mono text-ink-2">{data.query_used}</span>
           </p>
         )}
       </Panel>
 
       {!q && (
-        <p className="rounded-[var(--radius-card)] border border-dashed border-line-2 px-5 py-10 text-center text-field text-ink-3">
-          Digite um produto para comparar entre as três lojas.
-        </p>
+        <div className="reveal flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line-2 px-5 py-12 text-center">
+          <span className="font-mono text-h1 font-600 text-ink-4" aria-hidden>
+            € —,——
+          </span>
+          <p className="text-field text-ink-3">{d.cmpEmptyMain}</p>
+          <p className="text-meta text-ink-4">{d.cmpEmptyHelp}</p>
+        </div>
       )}
 
       {data?.best && (
         <div className="mb-5">
-          <Etiqueta product={data.best} caption="Melhor €/unidade" />
+          <Etiqueta product={data.best} caption={d.cmpBest} />
         </div>
       )}
 
       {q && (
         <div className="grid gap-4 md:grid-cols-3">
-          {(data?.columns ?? []).map((col) => (
-            <Panel key={col.store} className="h-fit">
+          {(data?.columns ?? []).map((col, i) => (
+            <Panel
+              key={col.store}
+              className="reveal h-fit"
+              style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}
+            >
               <header
                 className="store-spine flex items-center gap-2 border-b border-line px-4 py-3"
                 style={{ ["--spine" as string]: storeColor(col.store) }}
@@ -78,7 +85,7 @@ export default function Comparador() {
                           </span>
                           {p.promo_price != null && (
                             <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
-                              promo
+                              {d.promoWord}
                             </span>
                           )}
                         </div>
@@ -92,7 +99,7 @@ export default function Comparador() {
                 })}
                 {col.items.length === 0 && (
                   <li className="px-4 py-6 text-center text-body text-ink-3">
-                    Sem resultados
+                    {d.noResults}
                   </li>
                 )}
               </ul>
@@ -100,7 +107,11 @@ export default function Comparador() {
           ))}
         </div>
       )}
-      {isFetching && <p className="mt-4 text-center text-body text-ink-4">a procurar…</p>}
+      {isFetching && (
+        <p className="mt-4 animate-pulse text-center font-mono text-body text-ink-4">
+          {d.searching}
+        </p>
+      )}
     </div>
   );
 }

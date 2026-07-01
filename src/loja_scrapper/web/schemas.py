@@ -41,6 +41,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+    lang: Literal["pt", "es", "en"] = "pt"
 
 
 class WatchCreate(BaseModel):

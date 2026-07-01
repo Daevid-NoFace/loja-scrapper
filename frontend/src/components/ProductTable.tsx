@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Thumb } from "./ui";
 import { eur, perUnit } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import { storeColor, storeLabel } from "../lib/stores";
 import type { ProductRow } from "../types";
 
@@ -8,6 +10,7 @@ type SortKey = "store" | "name" | "price" | "unit_price";
 
 /** Catalog grid: every row carries its store colour spine; promos flagged. */
 export function ProductTable({ items }: { items: ProductRow[] }) {
+  const { d } = useI18n();
   const [sort, setSort] = useState<SortKey>("name");
   const [asc, setAsc] = useState(true);
 
@@ -26,10 +29,17 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
   const head = (key: SortKey, label: string, right = false) => (
     <th
       onClick={() => (sort === key ? setAsc(!asc) : (setSort(key), setAsc(true)))}
-      className={`cursor-pointer select-none px-3 py-2.5 text-meta font-600 uppercase tracking-wider text-ink-3 hover:text-ink ${right ? "text-right" : "text-left"}`}
+      className={`cursor-pointer select-none px-3 py-2.5 text-meta font-600 uppercase tracking-wider text-ink-3 transition-colors duration-200 ease-out-expo hover:text-ink ${right ? "text-right" : "text-left"}`}
     >
-      {label}
-      {sort === key && <span className="ml-1 text-ink-4">{asc ? "▲" : "▼"}</span>}
+      <span className={`inline-flex items-center gap-0.5 ${right ? "flex-row-reverse" : ""}`}>
+        {label}
+        {sort === key &&
+          (asc ? (
+            <ChevronUp className="h-3 w-3 text-ink-4" strokeWidth={2.5} />
+          ) : (
+            <ChevronDown className="h-3 w-3 text-ink-4" strokeWidth={2.5} />
+          ))}
+      </span>
     </th>
   );
 
@@ -38,10 +48,10 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b border-line-2">
-            {head("store", "Loja")}
-            {head("name", "Produto")}
-            {head("price", "Preço", true)}
-            {head("unit_price", "€/unid.", true)}
+            {head("store", d.tblStore)}
+            {head("name", d.tblProduct)}
+            {head("price", d.tblPrice, true)}
+            {head("unit_price", d.tblUnitPrice, true)}
             <th className="px-3 py-2.5" />
           </tr>
         </thead>
@@ -93,7 +103,7 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
                     rel="noreferrer"
                     className="text-body font-600 text-brand hover:underline"
                   >
-                    abrir ↗
+                    {d.tblOpen} ↗
                   </a>
                 )}
               </td>
@@ -102,7 +112,13 @@ export function ProductTable({ items }: { items: ProductRow[] }) {
         </tbody>
       </table>
       {items.length === 0 && (
-        <p className="px-3 py-10 text-center text-field text-ink-3">Sem resultados</p>
+        <div className="flex flex-col items-center gap-1.5 px-3 py-12 text-center">
+          <span className="font-mono text-metric font-600 text-ink-4" aria-hidden>
+            € —,——
+          </span>
+          <p className="text-field text-ink-3">{d.noResults}</p>
+          <p className="text-meta text-ink-4">{d.tblEmptyHelp}</p>
+        </div>
       )}
     </div>
   );

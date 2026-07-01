@@ -1,3 +1,4 @@
+import { getLang } from "../lib/i18n";
 import type { ChatMessage } from "../types";
 
 // POST is required (the message history is the body), so EventSource — which is
@@ -28,7 +29,7 @@ export async function streamChat(
     res = await fetch("/api/assistant/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ messages, lang: getLang() }),
       signal,
     });
   } catch (e) {

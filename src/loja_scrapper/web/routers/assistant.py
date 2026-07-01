@@ -88,7 +88,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
             yield f"event: error\ndata: {payload}\n\n"
             return
         try:
-            yield from agent.run_chat(history, conn)
+            yield from agent.run_chat(history, conn, lang=body.lang)
         finally:
             conn.close()
 

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useCatalogo, useStores } from "../api/hooks";
 import { Chip, Input, PageHeader, Panel } from "../components/ui";
 import { ProductTable } from "../components/ProductTable";
+import { useI18n } from "../lib/i18n";
 import { storeColor, storeLabel } from "../lib/stores";
 
 export default function Catalogo() {
+  const { d } = useI18n();
   const { data: stores = [] } = useStores();
   const [q, setQ] = useState("");
   const [active, setActive] = useState<string[]>([]);
@@ -17,17 +19,14 @@ export default function Catalogo() {
 
   return (
     <div>
-      <PageHeader
-        title="Catálogo de Produtos"
-        hint="Pesquise em português. A busca compreende acentos e variações."
-      />
+      <PageHeader title={d.catTitle} hint={d.catHint} />
 
       <Panel className="mb-5 px-5 py-4">
         <Input
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="azeite virgem extra, leite meio gordo…"
+          placeholder={d.catPlaceholder}
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {stores.map((s) => (
@@ -40,25 +39,24 @@ export default function Catalogo() {
               {storeLabel(s)}
             </Chip>
           ))}
-          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-body text-ink-2">
-            <input
-              type="checkbox"
-              checked={promos}
-              onChange={(e) => setPromos(e.target.checked)}
-              className="accent-[var(--color-promo)]"
-            />
-            Apenas promoções
-          </label>
+          <Chip
+            active={promos}
+            onClick={() => setPromos((p) => !p)}
+            dotColor="var(--color-promo)"
+            className="ml-auto"
+          >
+            {d.catOnlyPromos}
+          </Chip>
         </div>
       </Panel>
 
       <Panel>
         <div className="flex items-center justify-between border-b border-line px-5 py-3 text-body text-ink-3">
           <span>
-            <strong className="font-mono text-ink">{data?.count ?? 0}</strong> resultados
+            <strong className="font-mono text-ink">{data?.count ?? 0}</strong> {d.catResults}
             {active.length > 0 && ` · ${active.map(storeLabel).join(", ")}`}
           </span>
-          {isFetching && <span className="text-ink-4">a procurar…</span>}
+          {isFetching && <span className="text-ink-4">{d.searching}</span>}
         </div>
         <ProductTable items={data?.items ?? []} />
       </Panel>
