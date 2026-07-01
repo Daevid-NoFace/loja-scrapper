@@ -14,8 +14,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { LogoLockup, LogoMark } from "./components/Logo";
+import { LangSelect } from "./components/LangSelect";
 import { useHealth, useStats } from "./api/hooks";
-import { LANGS, useI18n, type Dict } from "./lib/i18n";
+import { useI18n, type Dict } from "./lib/i18n";
 import { num } from "./lib/format";
 
 const SIDEBAR_KEY = "sidebar.collapsed";
@@ -32,7 +33,7 @@ const NAV: { to: string; label: keyof Dict; Icon: typeof Radio }[] = [
 
 export default function App() {
   const { pathname } = useLocation();
-  const { lang, setLang, d } = useI18n();
+  const { d } = useI18n();
   const { data: stats } = useStats();
   const { data: health } = useHealth();
   const total = stats?.perStore.reduce((n, s) => n + s.produtos, 0) ?? null;
@@ -148,26 +149,9 @@ export default function App() {
             </div>
           )}
 
-          {/* Language switcher — quiet mono toggles, like a receipt footer */}
-          <div
-            className={`flex items-center gap-1 pt-2 font-mono text-label uppercase ${
-              collapsed ? "flex-col" : ""
-            }`}
-          >
-            {LANGS.map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                className={`rounded px-1.5 py-0.5 transition-colors duration-200 ease-out-expo ${
-                  lang === l
-                    ? "bg-inset font-600 text-ink"
-                    : "text-ink-4 hover:text-ink-2"
-                }`}
-              >
-                {l}
-              </button>
-            ))}
+          {/* Language picker — flag dropdown, opens upward */}
+          <div className={`pt-2 ${collapsed ? "w-full" : "-mx-2"}`}>
+            <LangSelect collapsed={collapsed} />
           </div>
         </div>
       </aside>

@@ -108,8 +108,11 @@ the steps are small and tight.
 
 - **i18n**: every user-facing string comes from the typed dictionary in
   `frontend/src/lib/i18n.tsx` (`useI18n().d`) — never hardcode UI text in a
-  component. Languages: pt (default) / es / en; switcher lives in the sidebar
-  footer. Numbers/dates go through `lib/format.ts` (`num`, `eur`, `timeAgo`),
+  component. Languages: pt (default) / es / en; picker = `LangSelect`
+  (sidebar footer): inline-SVG flag + name, upward dropdown on `panel-2`,
+  Escape/click-outside close. Flag SVGs use literal real-world hex (like brand
+  logos) — the one sanctioned exception to tokens-only.
+  Numbers/dates go through `lib/format.ts` (`num`, `eur`, `timeAgo`),
   which follow the active language. The assistant's reply language is sent as
   `lang` on `/api/assistant/chat`.
 
