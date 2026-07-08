@@ -1,0 +1,15 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+.DS_Store
+.git/
+node_modules/
+frontend/node_modules/
+src/loja_scrapper/web/static/
+legacy/
+.agents/
+.claude/
+.interface-design/
+launchd/
+README.md

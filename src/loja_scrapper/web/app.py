@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import scheduler
 from .routers import (
     ajustes,
     assistant,
@@ -34,6 +36,13 @@ app.add_middleware(
 
 for module in (core, processos, catalogo, comparador, historico, ajustes, assistant, watchlist):
     app.include_router(module.router)
+
+
+@app.on_event("startup")
+def _start_scheduler() -> None:
+    # Only needed where launchd isn't available (Docker); see scheduler.py.
+    if os.environ.get("LOJA_SCHEDULER") == "1":
+        scheduler.start()
 
 
 # ---- SPA static serving ------------------------------------------------------

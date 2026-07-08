@@ -12,6 +12,8 @@ dependencies = [
     "uvicorn[standard]>=0.29",
     "openai>=1.40",
     "keyring>=25.0",
+    "keyrings.alt>=5.0",
+    "apscheduler>=3.10",
 ]
 
 [project.optional-dependencies]

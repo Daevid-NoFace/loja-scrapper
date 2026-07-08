@@ -17,6 +17,7 @@ from fastapi.responses import StreamingResponse
 from loja_scrapper import DB_PATH
 from loja_scrapper import config as cfg
 
+from .. import scheduler
 from ..deps import PLIST_PATH, VALID_STORES, get_db
 from ..queries import execute
 from ..scrape_ctl import scrape_pid
@@ -61,6 +62,11 @@ def put_schedule(body: ScheduleUpdate) -> dict:
     config = cfg.load()
     config["schedule"] = {"hour": body.hour, "minute": body.minute}
     cfg.save(config)
+
+    if os.environ.get("LOJA_SCHEDULER") == "1":
+        # No launchd in a container — APScheduler owns the nightly trigger instead.
+        scheduler.reschedule(body.hour, body.minute)
+        return {"ok": True, "applied": f"{body.hour:02d}:{body.minute:02d}"}
 
     if not PLIST_PATH.exists():
         raise HTTPException(500, f"Plist não encontrado: {PLIST_PATH}")

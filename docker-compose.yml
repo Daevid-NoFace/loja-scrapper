@@ -1,0 +1,20 @@
+services:
+  loja-scrapper:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # keyring has no macOS Keychain in Linux — fall back to a plaintext file
+      # under the mounted data/ volume so the Assistente API key survives
+      # container recreation. Fine for a local, single-user deployment.
+      PYTHON_KEYRING_BACKEND: keyrings.alt.file.PlaintextKeyring
+      XDG_DATA_HOME: /app/data/keyring
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
