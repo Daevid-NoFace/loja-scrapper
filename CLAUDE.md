@@ -27,6 +27,14 @@ uv run python -m loja_scrapper.web                         # production: API + b
 uv run uvicorn loja_scrapper.web.app:app --reload --port 8000   # dev API with hot reload
 ```
 
+Docker (production — replaces the old macOS launchd deployment):
+
+```bash
+docker compose up -d --build   # build + run: API + built SPA on :8501, data/ bind-mounted
+docker compose logs -f         # tail app logs
+docker compose down            # stop
+```
+
 Frontend (`frontend/`, npm):
 
 ```bash
@@ -102,9 +110,11 @@ as a catch-all — order matters: API routers are registered before the
   (`shell=False`, fixed argv, store list already whitelisted), tracks it via a
   PID file, and tails `data/scrape.log`. The SSE `/api/scrape/stream` endpoint
   polls a fresh connection in a threadpool (3s while running, 15s idle).
-- `ajustes` is the only router that touches the system: it rewrites the launchd
-  plist (`StartCalendarInterval`) atomically and reloads it via `launchctl` when
-  the daily-scrape schedule changes.
+- `ajustes` is the only router that touches the system: when `LOJA_SCHEDULER=1`
+  (Docker — no launchd inside a container) it reschedules an in-process
+  APScheduler job (`web/scheduler.py`) instead; on bare macOS it rewrites the
+  launchd plist (`StartCalendarInterval`) atomically and reloads it via
+  `launchctl`.
 - Request bodies are Pydantic (`schemas.py`); **responses are plain dicts/lists**.
   Note the naming seam: DB/query helpers return Portuguese keys (`produtos`,
   `em_promo`, `atualizado`) while cross-cutting response keys are camelCase
@@ -127,12 +137,30 @@ store color always via `lib/stores.ts::storeColor()`; every price/number uses
 `font-mono` (tabular figures); reuse the signature components (`Etiqueta`,
 `.store-spine`, `MetricTag`, `Panel`/`Button`/`Input` in `components/ui.tsx`).
 
-## Deployment (macOS launchd)
+## Deployment (Docker)
 
-Two agents in `launchd/`: `com.david.loja-dashboard` (KeepAlive, serves :8501
-always) and `com.david.loja-scrapper` (nightly at the configured time, default
-04:30; runs on wake if the Mac was asleep). Logs in `data/`. The Ajustes page
-edits the scrapper plist's schedule live.
+`docker compose up -d` builds `Dockerfile` (multi-stage: Vite build for the
+SPA → `uv`-managed Python 3.12 runtime) and serves :8501, with `data/`
+bind-mounted so `loja.db`, logs, and `config.json` survive rebuilds.
+`LOJA_SCHEDULER=1` (baked into the image) makes `web/scheduler.py`
+(APScheduler) own the nightly-scrape trigger in place of launchd, which
+doesn't exist inside a container. `PYTHON_KEYRING_BACKEND` in
+`docker-compose.yml` swaps the Assistente API-key store from macOS Keychain
+(unavailable on Linux) to a plaintext file under the mounted `data/keyring/` —
+fine for a local, single-user deployment, but note it's unencrypted-on-disk
+unlike the native Keychain path.
+
+Managed by Docker Desktop like any other container — start/stop/logs from
+either the GUI or `docker compose`.
+
+### Legacy: macOS launchd
+
+This repo used to run as two launchd agents (`launchd/*.plist`,
+`com.david.loja-dashboard` + `com.david.loja-scrapper`) directly on the host.
+That path still works — `ajustes.py`'s schedule endpoint falls back to
+rewriting the launchd plist whenever `LOJA_SCHEDULER` is unset — but the live
+plists were removed from `~/Library/LaunchAgents/` when this repo switched to
+Docker; `launchd/` is kept only as reference/template.
 
 ## Legacy
 
