@@ -94,6 +94,7 @@ const pt = {
   cmpEmptyMain: "Digite um produto para comparar entre as três lojas.",
   cmpEmptyHelp: "A melhor etiqueta por €/kg ou €/L ganha o destaque.",
   cmpBest: "Melhor €/unidade",
+  cmpOpenInStore: "Abrir na loja online",
 
   // Histórico
   histTitle: "Evolução de Preços",
@@ -264,6 +265,7 @@ const es: Dict = {
   cmpEmptyMain: "Escribe un producto para comparar entre las tres tiendas.",
   cmpEmptyHelp: "La mejor etiqueta por €/kg o €/L gana el destaque.",
   cmpBest: "Mejor €/unidad",
+  cmpOpenInStore: "Abrir en la tienda online",
 
   histTitle: "Evolución de Precios",
   histHint: "Sigue las variaciones a lo largo del tiempo. Una línea solo cambia cuando cambia el precio.",
@@ -427,6 +429,7 @@ const en: Dict = {
   cmpEmptyMain: "Type a product to compare across the three stores.",
   cmpEmptyHelp: "The best price tag by €/kg or €/L wins the spotlight.",
   cmpBest: "Best €/unit",
+  cmpOpenInStore: "Open in the online store",
 
   histTitle: "Price History",
   histHint: "Track changes over time. A line only moves when the price changes.",

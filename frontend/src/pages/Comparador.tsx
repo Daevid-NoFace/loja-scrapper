@@ -1,4 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import { useState } from "react";
+
 import { useComparador } from "../api/hooks";
 import { Etiqueta } from "../components/Etiqueta";
 import { Input, PageHeader, Panel, Thumb } from "../components/ui";
@@ -49,7 +51,7 @@ export default function Comparador() {
 
       {data?.best && (
         <div className="mb-5">
-          <Etiqueta product={data.best} caption={d.cmpBest} />
+          <Etiqueta product={data.best} caption={d.cmpBest} linkTitle={d.cmpOpenInStore} />
         </div>
       )}
 
@@ -72,28 +74,53 @@ export default function Comparador() {
               <ul>
                 {col.items.map((p) => {
                   const isBest = data?.best?.id === p.id;
+                  // Rows with a scraped product page become the link to it;
+                  // the rest stay plain so nothing looks clickable that isn't.
+                  const Row = p.url ? "a" : "div";
                   return (
                     <li
                       key={p.id}
-                      className={`flex gap-3 border-b border-line px-4 py-3 last:border-0 ${isBest ? "bg-promo/10" : ""}`}
+                      className={`border-b border-line last:border-0 ${isBest ? "bg-promo/10" : ""}`}
                     >
-                      <Thumb src={p.image_url} alt={p.name} className="h-12 w-12" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-mono text-title font-600 text-ink">
-                            {eur(p.promo_price ?? p.price)}
-                          </span>
-                          {p.promo_price != null && (
-                            <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
-                              {d.promoWord}
+                      <Row
+                        {...(p.url
+                          ? {
+                              href: p.url,
+                              target: "_blank",
+                              rel: "noreferrer",
+                              title: d.cmpOpenInStore,
+                            }
+                          : {})}
+                        className={`group flex gap-3 px-4 py-3 no-underline transition-colors duration-200 ease-out-expo ${p.url ? "hover:bg-inset" : ""}`}
+                      >
+                        <Thumb src={p.image_url} alt={p.name} className="h-12 w-12" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-mono text-title font-600 text-ink">
+                              {eur(p.promo_price ?? p.price)}
                             </span>
-                          )}
+                            {p.promo_price != null && (
+                              <span className="rounded bg-promo px-1.5 py-0.5 text-label font-600 text-promo-ink">
+                                {d.promoWord}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-1.5">
+                            <span className="truncate text-body text-ink-2">{p.name}</span>
+                            {p.url && (
+                              <ExternalLink
+                                size={12}
+                                strokeWidth={2.25}
+                                className="shrink-0 text-ink-4 opacity-0 transition-opacity duration-200 ease-out-expo group-hover:opacity-100"
+                                aria-hidden
+                              />
+                            )}
+                          </div>
+                          <div className="font-mono text-meta text-ink-3">
+                            {perUnit(p.unit_price, p.unit) || "—"}
+                          </div>
                         </div>
-                        <div className="mt-0.5 truncate text-body text-ink-2">{p.name}</div>
-                        <div className="font-mono text-meta text-ink-3">
-                          {perUnit(p.unit_price, p.unit) || "—"}
-                        </div>
-                      </div>
+                      </Row>
                     </li>
                   );
                 })}
