@@ -94,6 +94,10 @@ const pt = {
   cmpEmptyMain: "Digite um produto para comparar entre as três lojas.",
   cmpEmptyHelp: "A melhor etiqueta por €/kg ou €/L ganha o destaque.",
   cmpBest: "Melhor €/unidade",
+  /** {unit} = kg | L | un — the basis the winner was actually ranked on. */
+  cmpBestUnit: "Melhor €/{unit}",
+  /** {qty} = "250 g", {price} = "1,57 €" — smallest amount the store will sell. */
+  cmpMinPurchase: "mín. {qty} → {price}",
   cmpOpenInStore: "Abrir na loja online",
 
   // Histórico
@@ -265,6 +269,8 @@ const es: Dict = {
   cmpEmptyMain: "Escribe un producto para comparar entre las tres tiendas.",
   cmpEmptyHelp: "La mejor etiqueta por €/kg o €/L gana el destaque.",
   cmpBest: "Mejor €/unidad",
+  cmpBestUnit: "Mejor €/{unit}",
+  cmpMinPurchase: "mín. {qty} → {price}",
   cmpOpenInStore: "Abrir en la tienda online",
 
   histTitle: "Evolución de Precios",
@@ -429,6 +435,8 @@ const en: Dict = {
   cmpEmptyMain: "Type a product to compare across the three stores.",
   cmpEmptyHelp: "The best price tag by €/kg or €/L wins the spotlight.",
   cmpBest: "Best €/unit",
+  cmpBestUnit: "Best €/{unit}",
+  cmpMinPurchase: "min. {qty} → {price}",
   cmpOpenInStore: "Open in the online store",
 
   histTitle: "Price History",

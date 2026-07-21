@@ -51,7 +51,16 @@ export default function Comparador() {
 
       {data?.best && (
         <div className="mb-5">
-          <Etiqueta product={data.best} caption={d.cmpBest} linkTitle={d.cmpOpenInStore} />
+          <Etiqueta
+            product={data.best}
+            // Name the basis: ranking happened inside one unit, not across all.
+            caption={
+              data.best_unit
+                ? d.cmpBestUnit.replace("{unit}", data.best_unit)
+                : d.cmpBest
+            }
+            linkTitle={d.cmpOpenInStore}
+          />
         </div>
       )}
 

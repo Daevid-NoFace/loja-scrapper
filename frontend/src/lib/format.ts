@@ -18,6 +18,20 @@ export const perUnit = (
 /** Integer with the locale's thousands separator. */
 export const num = (v: number): string => v.toLocaleString(LOCALE[getLang()]);
 
+/** Minimum saleable weight in kg, from the scraper's "min 0.25 kg" tag.
+ *  The prefix is required: a bare "2 kg" in `quantity` is a package size. */
+export const parseMinKg = (q: string | null | undefined): number | null => {
+  const m = /^min\s+([\d.]+)\s*kg$/i.exec((q ?? "").trim());
+  const v = m ? Number(m[1]) : NaN;
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
+
+/** Mass in the reader's language, promoted to grams below 1 kg: "250 g" / "1,3 kg". */
+export const mass = (kg: number): string => {
+  const [v, u] = kg < 1 ? [Math.round(kg * 1000), "g"] : [kg, "kg"];
+  return `${v.toLocaleString(LOCALE[getLang()])} ${u}`;
+};
+
 const AGO: Record<string, { now: string; unit: (v: number, u: string) => string }> = {
   pt: { now: "agora mesmo", unit: (v, u) => `há ${v} ${u}` },
   es: { now: "ahora mismo", unit: (v, u) => `hace ${v} ${u}` },

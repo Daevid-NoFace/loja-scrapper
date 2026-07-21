@@ -88,6 +88,19 @@ def parse_price_per_unit(text: str | None) -> tuple[float, str] | None:
     return (price / factor, base)
 
 
+def parse_weight_kg(text: str | None) -> float | None:
+    """Weight in kg from a label like 'Quant. Mínima = 250g' or '1.3Kg'.
+
+    Used as a fallback when a store reports the minimum saleable weight only as
+    display text. Returns None unless the parsed quantity is a mass.
+    """
+    parsed = parse_quantity(text)
+    if not parsed:
+        return None
+    qty, base, _ = parsed
+    return qty if base == "kg" and qty > 0 else None
+
+
 def compute_unit_price(
     price: float | None, name: str | None
 ) -> tuple[float | None, str | None, str | None]:

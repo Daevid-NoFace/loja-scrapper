@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 
-import { eur, perUnit } from "../lib/format";
+import { eur, mass, parseMinKg, perUnit } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import { storeLabel } from "../lib/stores";
 import type { ProductRow } from "../types";
 
@@ -15,7 +16,17 @@ export function Etiqueta({
   caption?: string;
   linkTitle?: string;
 }) {
+  const { d } = useI18n();
   const headline = product.promo_price ?? product.price;
+  // Loose goods are priced per kg but sold from a minimum weight up — spell that
+  // out, so the €/kg headline is never mistaken for what lands on the receipt.
+  const minKg = parseMinKg(product.quantity);
+  const minLine =
+    minKg && headline != null
+      ? d.cmpMinPurchase
+          .replace("{qty}", mass(minKg))
+          .replace("{price}", eur(headline * minKg))
+      : null;
   // Anchor when the scrape captured a product page, plain tag otherwise.
   const Tag = product.url ? "a" : "div";
   const linkProps = product.url
@@ -45,6 +56,9 @@ export function Etiqueta({
           </span>
         )}
       </div>
+      {minLine && (
+        <span className="mt-1 font-mono text-meta opacity-70">{minLine}</span>
+      )}
       <span className="mt-1.5 truncate text-body font-500">{product.name}</span>
       <span className="flex items-center gap-1.5 text-meta opacity-75">
         {storeLabel(product.store)}

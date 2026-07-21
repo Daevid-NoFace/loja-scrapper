@@ -73,6 +73,8 @@ export interface ComparadorResponse {
   query_used: string;
   columns: { store: string; items: ProductRow[] }[];
   best: ProductRow | null;
+  /** Unit the winner was ranked in — the pool's dominant unit ("kg" | "L" | "un"). */
+  best_unit: string | null;
 }
 
 export interface HistHit {
