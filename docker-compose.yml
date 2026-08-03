@@ -18,3 +18,27 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  # MCP server over HTTP (streamable) for remote clients: n8n, other machines
+  # on the LAN. Same image + DB volume as the web service; reads only. Endpoint:
+  # http://<host>:8502/mcp   (no auth — keep on a trusted internal network).
+  loja-mcp:
+    build: .
+    command: ["python", "-m", "loja_scrapper.mcp_server"]
+    ports:
+      - "8502:8502"
+    volumes:
+      - ./data:/app/data
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8502"
+    restart: unless-stopped
+    healthcheck:
+      # bare GET /mcp returns 400 (needs a session), so probe the listening
+      # socket instead of an HTTP status.
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8502), 2).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

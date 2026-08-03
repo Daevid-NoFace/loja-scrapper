@@ -110,4 +110,16 @@ def db_stats() -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    import os
+
+    # stdio by default (Claude Desktop / local); set MCP_TRANSPORT=http to
+    # expose over the network for remote clients (n8n, other machines on LAN).
+    if os.environ.get("MCP_TRANSPORT") == "http":
+        mcp.run(
+            transport="http",
+            host=os.environ.get("MCP_HOST", "0.0.0.0"),
+            port=int(os.environ.get("MCP_PORT", "8502")),
+            path="/mcp",
+        )
+    else:
+        mcp.run()
